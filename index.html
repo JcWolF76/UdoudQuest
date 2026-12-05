@@ -703,14 +703,14 @@ function updateClimb(){const p=P,r=p.climb;p.vx=0;p.vy=0;p.x=r.x+r.w/2-p.w/2;
   if(area==='main'&&p.y+p.h<6){goSky();return;}
   for(const b of beadsE)if(!b.got&&overlap(p,b)){b.got=1;addBead();}beadsE=beadsE.filter(b=>!b.got);
 }
-function updateSwim(){const p=P,dir=(inp.R?1:0)-(inp.L?1:0),max=p.onGround?1:1.3;
+function updateSwim(){const p=P,dir=(inp.R?1:0)-(inp.L?1:0),max=p.onGround?0.8:0.9;
   if(inp.U)for(const r of ropes){if(overlap(p,ropeBox(r))){p.climb=r;p.vx=0;p.vy=0;p.swim=false;return;}}
-  if(dir){p.face=dir;if(p.vx*dir<0)p.vx+=dir*0.08;else if(Math.abs(p.vx)<max)p.vx=Math.min(max,Math.abs(p.vx)+0.05)*dir;else p.vx=dir*Math.max(max,Math.abs(p.vx)-0.05);}
-  else{const f=p.onGround?0.07:0.02;if(Math.abs(p.vx)<=f)p.vx=0;else p.vx-=Math.sign(p.vx)*f;}
+  if(dir){p.face=dir;if(p.vx*dir<0)p.vx+=dir*0.05;else if(Math.abs(p.vx)<max)p.vx=Math.min(max,Math.abs(p.vx)+0.03)*dir;else p.vx=dir*Math.max(max,Math.abs(p.vx)-0.05);}
+  else{const f=p.onGround?0.07:0.012;if(Math.abs(p.vx)<=f)p.vx=0;else p.vx-=Math.sign(p.vx)*f;}
   if(LV.spear){if(pressB&&gun.st==='ready')fireSpear();const under=p.y>areaWater+1;if(under){breath--;if(breath<LV.spear.air*0.25&&frameN%30===0)sfx('tick');if(breath<=0){breath=0;die(true);return;}}else breath=LV.spear.air;}
-  if(pressA){const nearTop=p.y+p.h*0.5-areaWater<9;p.vy=nearTop?-3.2:-2.1;p.stroke=16;sfx('swim');}
+  if(pressA){const nearTop=p.y+p.h*0.5-areaWater<9;p.vy=nearTop?-3.2:-1.5;p.stroke=16;sfx('swim');}
   if(p.stroke>0)p.stroke--;
-  p.vy+=inp.D?0.12:0.04;const vmax=inp.D?1.6:0.85;if(p.vy>vmax)p.vy=Math.max(vmax,p.vy-0.15);
+  if(p.vy<0&&!inp.D)p.vy*=0.97;p.vy+=inp.D?0.08:0.012;const vmax=inp.D?1.3:0.3;if(p.vy>vmax)p.vy=Math.max(vmax,p.vy-0.15);
   p.coyote=0;p.jbuf=0;combo=0;p.crouch=false;
   if(frameN%46===0||(p.stroke===15))parts.push({x:p.x+(p.face>0?p.w:0),y:p.y+3,vx:0,vy:0,c:'#cdf6ff',s:2,t:160,bub:1});
   if(dir||p.stroke)p.anim+=0.06;
