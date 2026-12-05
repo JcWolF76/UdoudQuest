@@ -749,6 +749,7 @@ function updatePlayer(){
   const wasSwim=p.swim;const pcx=p.x+p.w/2;p.swim=areaWater!=null&&p.y+p.h*0.5>areaWater&&(!areaWaterX||(pcx>=areaWaterX[0]&&pcx<areaWaterX[1]));
   if(p.swim&&!wasSwim&&p.vy>1){for(let k=0;k<6;k++)parts.push({x:p.x+p.w/2,y:areaWater,vx:(k-2.5)*0.5,vy:-1.5-(k%3)*0.6,c:'#e6fbff',s:2,t:24});sfx('splash');}
   if(p.swim){updateSwim();return;}
+  if(wasSwim&&p.vy<0)p.vy=Math.min(p.vy,-5);   // breaking the surface: leap out onto a ledge
   const run=inp.B,max=run?2.5:1.5,acc=run?0.085:0.06,dir=p.crouch?0:(inp.R?1:0)-(inp.L?1:0);
   if(dir){if(p.onGround)p.face=dir;
     if(p.vx*dir<0)p.vx+=dir*(p.onGround?0.22:0.1);
