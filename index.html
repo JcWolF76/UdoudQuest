@@ -145,7 +145,7 @@ function buildArt5(){
     const band=(x,k,stretched)=>{const mx=L-1-k*2;if(stretched){const nx=Math.round(L*0.4)-k*3;px(x,'#1a1a1a',nx,2,mx-nx+1,1);px(x,'#1a1a1a',mx,3,1,3);px(x,'#3a3a3a',nx,2,1,1);}else{px(x,'#1a1a1a',mx,4,1,4);}};
     const mk3=(loaded,pressed,stretch)=>mk(Wd,H8,x=>{stock(x);lever(x,pressed);if(loaded)shaft(x);for(let k=0;k<bands;k++)band(x,k,stretch);});
     return{ready:mk3(true,false,true),fired:mk3(false,true,false),load:mk3(true,false,false),L,Wd};};
-  IMG.guns={short:makeGun(15,1),long:makeGun(24,2)};
+  IMG.guns={short:makeGun(15,1),long:makeGun(24,2),big:makeGun(32,3)};
   // reef food fish, facing right: rabbitfish, unicornfish, snapper
   const fish=(body,dark,fin,horn)=>[0,1].map(f=>mk(18,10,x=>{x.fillStyle=body;x.beginPath();x.ellipse(9,5,7,3.6,0,0,7);x.fill();
     x.fillStyle=fin;x.beginPath();x.moveTo(3,5);x.lineTo(0,f?1:2);x.lineTo(0,f?8:9);x.closePath();x.fill();
@@ -420,6 +420,30 @@ const ENEMY_DEFS5=[['fish',12,8],['fish',16,10],['croc',26,6],['fish',34,9],['ba
 const BEAD_DEFS5=[[10,7],[11,8],[12,9],[24,11],[25,11],[26,11],[44,7],[45,7],[46,7],[58,11],[59,11],[60,11],[74,8],[75,8],
  [86,10],[87,10],[100,6],[101,6],[102,6],[112,11],[113,11],[130,7],[131,7],[142,8],[143,8],[160,11],[161,11],[170,6],[171,6],[180,9],[181,9]];
 const LEAVES5=[[47,11],[121,6]];
+/* ---- World 2-3: Ngemelis by moonlight ---- */
+const L6={cols:220,pole:206,water:4*16,nest:202};
+function buildLevel6(){
+  const COLS=L6.cols,g=blank(COLS);const set=(c,r,ch)=>{if(c>=0&&c<COLS&&r>=0&&r<ROWS)g[r][c]=ch;};
+  const row=(c,r,s)=>{for(let i=0;i<s.length;i++)if(s[i]!==' ')set(c+i,r,s[i]);};
+  const fill=(a,b,top)=>{for(let c=a;c<=b;c++)for(let r=top;r<ROWS;r++)set(c,r,'#');};
+  const pillar=(c,top)=>{for(let r=top;r<=12;r++)set(c,r,'L');};
+  fill(0,7,4);fill(8,185,13);
+  row(14,12,'QQ');row(20,8,'?');pillar(26,9);pillar(27,10);
+  row(36,12,'QQQ');row(44,7,'B?B');pillar(52,8);pillar(53,8);
+  pillar(64,7);pillar(72,7);row(65,7,'LLLLLLL');row(67,12,'QQ');
+  row(82,11,'QQ');row(82,12,'QQ');row(90,8,'??');
+  pillar(100,9);pillar(101,10);row(108,12,'QQQ');row(116,7,'B?B');
+  set(132,9,'T');row(140,12,'QQ');pillar(146,8);pillar(147,9);row(154,8,'?');
+  row(162,12,'QQQ');pillar(170,10);row(176,11,'QQ');row(176,12,'QQ');
+  fill(186,191,4);for(let i=0;i<8;i++)for(let k=0;k<8-i;k++)set(192+i,12-k,'S');
+  fill(192,COLS-1,13);set(L6.pole,12,'S');
+  return{g,ms:[]};
+}
+const ENEMY_DEFS6=[['fish',13,7],['fish',17,10],['tturtle',22,8],['fish',30,7],['urchin',34,12],['shark',40,6],['bag',46,10],['fish',50,6],['tturtle',58,10],['fish',62,9],
+ ['turtle',76,6],['pfish',80,9],['fish',86,7],['gclam',94,12],['tturtle',96,9],['fish',104,7],['shark',112,9],['urchin',114,12],['fish',120,10],['wrasse',126,8],
+ ['tturtle',136,7],['fish',142,10],['pfish',150,9],['bag',158,7],['shark',160,9],['fish',166,7],['gclam',168,12],['tturtle',174,7],['turtle',180,9],['wrasse',184,7]];
+const BEAD_DEFS6=[[10,6],[11,7],[12,8],[30,10],[31,10],[32,10],[44,9],[45,9],[46,9],[66,9],[67,9],[68,9],[69,9],[70,9],[66,5],[67,5],[68,5],[88,11],[89,11],[90,11],
+ [104,10],[105,10],[106,10],[122,6],[123,6],[124,6],[130,11],[131,11],[132,11],[150,6],[151,6],[152,6],[164,9],[165,9],[178,8],[179,8],[180,8]];
 /* ---- secret area C (1-3 monolith): the Milky Way lagoon ---- */
 function buildMilky(){const cols=64,g=blank(cols);const set=(c,r,ch)=>{if(c>=0&&c<cols&&r>=0&&r<ROWS)g[r][c]=ch;};
   for(let c=0;c<cols;c++){set(c,12,'#');set(c,13,'#');set(c,14,'#');}
@@ -456,7 +480,7 @@ function buildFalls(){const cols=56,g=blank(cols);const set=(c,r,ch)=>{if(c>=0&&
 const LEVELS=[
  {label:'1-1',name:'ROCK ISLANDS',theme:'beach',music:0,cols:212,pole:198,check:100,enter:57,exit:163,sky:145,pits:[[69,70],[86,88],[153,154]],build:()=>buildLevel(),enemies:()=>ENEMY_DEFS,beads:()=>BEAD_DEFS,decor:()=>PALMS,plats:[],bonus:buildChandelier,bonusName:'CAVE',thanks:"PALAU'S REEFS CLEAN.",
   tips:['IN PALAU, UDOUD ARE TREASURED BEAD MONEY.','STOMP CRABS. KICK HERMIT SHELLS.','HIT BLOCKS FROM BELOW FOR UDOUD.','STOMP PLASTIC BAGS TO CLEAN THE REEF.'],
-  legend:{title:'THE LEGEND OF UAB',scene:'uab',lines:['A BOY NAMED UAB ATE EVERYTHING','AND GREW INTO A GIANT. WHEN HE','FELL, HIS BODY BECAME BABELDAOB','AND THE ROCK ISLANDS FORMED.','A LESSON ABOUT GREED.']}},
+  legend:{title:'THE LEGEND OF UAB',scene:'uab',lines:['UAB WAS BORN ON ANGAUR AND GREW','INTO A GIANT WHO WAS NEVER FULL.','AFRAID, THE PEOPLE BURNED HIM.','HIS BODY FELL APART AND BECAME','THE ISLANDS OF PALAU.']}},
  {label:'1-2',name:'THE MANGROVES',theme:'mangrove',music:1,cols:L2.cols,pole:L2.pole,check:L2.check,enter:L2.enter,exit:L2.exit,sky:145,pits:L2.pits,build:buildLevel2,enemies:()=>ENEMY_DEFS2,beads:()=>BEAD_DEFS2,decor:()=>MANGROVES2,plats:PLATS2,bonus:buildReef,bonusName:'REEF',thanks:"PALAU'S MANGROVES CLEAN.",
   tips:['WATCH FOR MORAY EELS IN THE MONOLITHS.','MUDSKIPPERS HOP. TIME YOUR STOMP.','RIDE THE KAEB CANOES OVER THE WATER.'],
   legend:{title:'DELERROK, THE MONEY BIRD',scene:'bird',lines:['LEGEND SAYS THE DELERROK, A','WHIMBREL, GAVE BIRTH TO THE FIRST','UDOUD. FISHERMEN FOUND THE BEADS','SCATTERED ON A BEACH.']}},
@@ -468,11 +492,15 @@ const LEVELS=[
  {label:'2-1',name:'THE NGIBTAL TREE',theme:'dive',music:1,cols:L4.cols,pole:L4.pole,check:100,checkY:4*16-15,startY:4*16-15,enter:-99,exit:-99,sky:-99,pits:[],build:buildLevel4,enemies:()=>ENEMY_DEFS4,beads:()=>BEAD_DEFS4,decor:()=>[],plats:[],
   water:L4.water,waterX:[8*16,186*16],spear:{range:80,load:45,air:1080,gun:'short'},thanks:"PALAU'S SEA LIFE SAFE.",
   tips:['SQUEEZE B TO FIRE YOUR PALAUAN SPEARGUN.','SPEAR ONLY REEF FISH. NEVER TURTLES,','SHARKS, NAPOLEON WRASSE OR GIANT CLAMS.','FREE TANGLED TURTLES. WATCH YOUR AIR.'],
-  legend:{title:'THE NGIBTAL TREE',scene:'tree',lines:['A BREADFRUIT TREE ON NGIBTAL HAD','A HOLLOW TRUNK THAT REACHED THE SEA.','WAVES PUSHED FISH UP IT TO FEED THE','PEOPLE, UNTIL JEALOUS PEOPLE CUT','IT DOWN, AND THE ISLAND SANK.']}},
+  legend:{title:'THE NGIBTAL TREE',scene:'tree',lines:['A MAGIC BREADFRUIT TREE ON NGIBTAL','GAVE THE PEOPLE A MASS OF FISH.','AN ENVIOUS VILLAGER CHOPPED IT','DOWN, THE SEA POURED FROM THE HOLE,','AND THE ISLAND SANK.']}},
  {label:'2-2',name:'THE MANGROVE RIVER',theme:'mdive',music:1,cols:L5.cols,pole:L5.pole,check:100,checkY:5*16-15,startY:5*16-15,enter:-99,exit:-99,sky:-99,pits:[],build:buildLevel5,enemies:()=>ENEMY_DEFS5,beads:()=>BEAD_DEFS5,decor:()=>[],plats:[],
   water:L5.water,waterX:[8*16,186*16],spear:{range:112,load:55,air:1080,gun:'long'},leaves:LEAVES5,thanks:"PALAU'S MANGROVES ALIVE.",
   tips:['YOUR NEW GUN HAS TWO BANDS AND MORE REACH.','CROCODILES BITE. TWO HITS SEND ONE AWAY.','WEAR A YOUNG COCONUT LEAF, AND','THE CROCODILES WILL LEAVE YOU ALONE.'],
-  legend:{title:'SECHEMLONG AND THE CROCODILE',scene:'croc',lines:['SECHEMLONG, A CHIEF OF NGERSUUL,','TRADED HIS GIFT OF PREDICTION TO A','CROCODILE FOR HIS CHILDREN\'S SAFETY.','THEY WORE YOUNG COCONUT LEAVES,','AND THE CROCODILES LEFT THEM ALONE.']}}
+  legend:{title:'SECHEMLONG AND THE CROCODILE',scene:'croc',lines:['SECHEMLONG, A CHIEF OF NGERSUUL,','TRADED HIS GIFT OF PREDICTION TO A','CROCODILE FOR HIS CHILDREN\'S SAFETY.','THEY WORE YOUNG COCONUT LEAVES,','AND THE CROCODILES LEFT THEM ALONE.']}},
+ {label:'2-3',name:'NGEMELIS BY MOONLIGHT',theme:'ndive',music:2,cols:L6.cols,pole:L6.pole,check:100,checkY:4*16-15,startY:4*16-15,enter:-99,exit:-99,sky:-99,pits:[],build:buildLevel6,enemies:()=>ENEMY_DEFS6,beads:()=>BEAD_DEFS6,decor:()=>[],plats:[],
+  water:L6.water,waterX:[8*16,186*16],spear:{range:144,load:65,air:1080,gun:'big'},thanks:"PALAU'S TURTLES SAFE.",
+  tips:['THE BIG PALAUAN SPEARGUN HAS THREE BANDS.','FULL MOON AT NGEMELIS. THE TURTLES ARE OUT.','FREE EVERY TANGLED TURTLE YOU FIND.','NEVER SPEAR A TURTLE, SHARK OR CLAM.'],
+  legend:{title:'THE TURTLE OF NGEMELIS',scene:'turtle',lines:['TWO LOVERS MET ON NGEMELIS AT THE','NEW MOON, AND HER SKIRT WENT MISSING.','AT THE FULL MOON A TURTLE CAME','ASHORE WITH THE SKIRT IN ITS FINS,','SO PEOPLE LEARNED ITS EGG CYCLE.']}}
 ];
 let lvIdx=0,LV=LEVELS[0],titleLv=0,PLATDEFS=[],plats=[];
 function useLevel(i){lvIdx=i;LV=LEVELS[i];MAIN_COLS=LV.cols;POLE_COL=LV.pole;BAI_X=(LV.pole+4)*T;DOOR_X=BAI_X+40;CHECK_COL=LV.check;ENTER_COL=LV.enter;EXIT_COL=LV.exit;SKY_LAND_COL=LV.sky;PITS=LV.pits;
@@ -923,19 +951,32 @@ function drawBG(cx){
         ctx.fillStyle='rgba(200,140,230,0.5)';for(let x=x0-((cx+frameN*0.2)%14);x<x1;x+=14)px(ctx,'rgba(200,140,230,0.45)',x,areaSulf+((x>>3)%2),6,1);}
       ctx.restore();}}
     return;}
-  if(areaBg==='dive'){const wy=areaWater,wx0=Math.max(0,areaWaterX[0]-cx),wx1=Math.min(W,areaWaterX[1]-cx);
-    if(wx0>0||wx1<W){if(!skyG||skyH!==H){skyG=ctx.createLinearGradient(0,0,0,150);skyG.addColorStop(0,'#4fbdf0');skyG.addColorStop(1,'#c4f1ff');skyH=H;}ctx.fillStyle=skyG;ctx.fillRect(0,0,W,152);
+  if(areaBg==='dive'||areaBg==='ndive'){const night=areaBg==='ndive',wy=areaWater,wx0=Math.max(0,areaWaterX[0]-cx),wx1=Math.min(W,areaWaterX[1]-cx);
+    const moon=(x,y)=>{ctx.fillStyle='rgba(255,250,210,0.12)';ctx.beginPath();ctx.arc(x,y,21,0,7);ctx.fill();ctx.fillStyle='#f6f2d6';ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fill();ctx.fillStyle='#dcd5ae';ctx.beginPath();ctx.arc(x-3,y-2,2.6,0,7);ctx.fill();ctx.beginPath();ctx.arc(x+4,y+3,1.8,0,7);ctx.fill();};
+    const stars=(lim)=>{for(let i=0;i<46;i++){const sx=((i*97-cx*0.04)%W+W)%W,sy=3+(i*37)%Math.max(8,lim);px(ctx,(frameN+i*13)%120<5?'#ffffff':'#8ea6d0',sx,sy,1,1);}};
+    if(night&&(wx0>0||wx1<W)){const ng=ctx.createLinearGradient(0,0,0,150);ng.addColorStop(0,'#060f2c');ng.addColorStop(1,'#23436e');ctx.fillStyle=ng;ctx.fillRect(0,0,W,152);stars(130);moon(W-70,48);
+      const fo2=-((cx*0.3)%640);for(let x=fo2;x<W;x+=640)ctx.drawImage(IMG.far,Math.round(x),74);ctx.fillStyle='rgba(6,16,44,0.62)';ctx.fillRect(0,60,W,92);
+      ctx.fillStyle='#14406a';ctx.fillRect(0,150,W,58);ctx.fillStyle='#e8e4c0';ctx.fillRect(0,150,W,1);ctx.fillStyle='#0c2c48';ctx.fillRect(0,GROUND,W,H-GROUND);
+      const nx=Math.round(L6.nest*T-cx);const bx0=Math.round(192*T-cx);if(bx0<W){ctx.fillStyle='#b8a878';ctx.fillRect(bx0,GROUND-22,W-bx0,22);ctx.fillStyle='#d8c898';ctx.fillRect(bx0,GROUND-22,W-bx0,2);}if(nx>-50&&nx<W+50){ctx.fillStyle='#d8c898';ctx.beginPath();ctx.ellipse(nx+16,GROUND,24,6,0,Math.PI,0);ctx.fill();ctx.drawImage(IMG.turtle[0],nx,GROUND-17);
+        for(let e=0;e<4;e++){ctx.fillStyle='#f4f0e0';ctx.beginPath();ctx.arc(nx+34+e*3,GROUND-2-(e%2)*2,1.7,0,7);ctx.fill();}
+        ctx.fillStyle='rgba(60,40,20,0.35)';for(let t=0;t<6;t++){ctx.fillRect(nx-8-t*9,GROUND-2,4,1);ctx.fillRect(nx-4-t*9,GROUND-4,4,1);}}}
+    else if(wx0>0||wx1<W){if(!skyG||skyH!==H){skyG=ctx.createLinearGradient(0,0,0,150);skyG.addColorStop(0,'#4fbdf0');skyG.addColorStop(1,'#c4f1ff');skyH=H;}ctx.fillStyle=skyG;ctx.fillRect(0,0,W,152);
       const co2=-((cx*0.15)%512);for(let x=co2;x<W;x+=512)ctx.drawImage(IMG.clouds,Math.round(x),18);const fo2=-((cx*0.3)%640);for(let x=fo2;x<W;x+=640)ctx.drawImage(IMG.far,Math.round(x),74);
       ctx.fillStyle='#2ec4c4';ctx.fillRect(0,150,W,58);ctx.fillStyle='#55d8d2';ctx.fillRect(0,150,W,2);ctx.fillStyle='#147c92';ctx.fillRect(0,GROUND,W,H-GROUND);}
-    if(wx1<=wx0)return;ctx.save();ctx.beginPath();ctx.rect(wx0,0,wx1-wx0,H);ctx.clip();const sg=ctx.createLinearGradient(0,0,0,wy);sg.addColorStop(0,'#4fbdf0');sg.addColorStop(1,'#c4f1ff');ctx.fillStyle=sg;ctx.fillRect(0,0,W,wy);
+    if(wx1<=wx0)return;ctx.save();ctx.beginPath();ctx.rect(wx0,0,wx1-wx0,H);ctx.clip();
+    if(night){const sg=ctx.createLinearGradient(0,0,0,wy);sg.addColorStop(0,'#060f2c');sg.addColorStop(1,'#1d3a66');ctx.fillStyle=sg;ctx.fillRect(0,0,W,wy);stars(wy-8);moon(W-70,40);
+      const fo=-((cx*0.2)%640);for(let x=fo;x<W;x+=640)ctx.drawImage(IMG.far,Math.round(x),wy-62);ctx.fillStyle='rgba(6,16,44,0.62)';ctx.fillRect(0,wy-62,W,62);
+      const g=ctx.createLinearGradient(0,wy,0,H);g.addColorStop(0,'#1d5d8a');g.addColorStop(0.45,'#0e3460');g.addColorStop(1,'#040e26');ctx.fillStyle=g;ctx.fillRect(0,wy,W,H-wy);
+      for(let k=0;k<6;k++)px(ctx,'rgba(246,242,214,0.8)',W-82+((k*7+(frameN>>3))%22),wy+2+k*2,6-(k%3)*2,1);}
+    else{const sg=ctx.createLinearGradient(0,0,0,wy);sg.addColorStop(0,'#4fbdf0');sg.addColorStop(1,'#c4f1ff');ctx.fillStyle=sg;ctx.fillRect(0,0,W,wy);
     const co=-((cx*0.12)%512);for(let x=co;x<W;x+=512)ctx.drawImage(IMG.clouds,Math.round(x),2);
     const fo=-((cx*0.2)%640);for(let x=fo;x<W;x+=640)ctx.drawImage(IMG.far,Math.round(x),wy-62);
-    const g=ctx.createLinearGradient(0,wy,0,H);g.addColorStop(0,'#3cc6cf');g.addColorStop(0.45,'#1789a6');g.addColorStop(1,'#0a3f66');ctx.fillStyle=g;ctx.fillRect(0,wy,W,H-wy);
+    const g=ctx.createLinearGradient(0,wy,0,H);g.addColorStop(0,'#3cc6cf');g.addColorStop(0.45,'#1789a6');g.addColorStop(1,'#0a3f66');ctx.fillStyle=g;ctx.fillRect(0,wy,W,H-wy);}
     ctx.fillStyle='rgba(220,255,255,0.09)';for(let i=0;i<7;i++){const x=((i*110-cx*0.3+frameN*0.08)%(W+160)+W+160)%(W+160)-80;ctx.beginPath();ctx.moveTo(x,wy);ctx.lineTo(x+16,wy);ctx.lineTo(x+66,H);ctx.lineTo(x+36,H);ctx.fill();}
-    for(let i=0;i<12;i++){const x=((i*79-cx*0.45)%(W+120)+W+120)%(W+120)-60;ctx.fillStyle=i%2?'#14708a':'#186680';ctx.beginPath();ctx.ellipse(x,GROUND+2,24+(i%3)*10,26+(i%4)*8,0,Math.PI,0);ctx.fill();}
+    for(let i=0;i<12;i++){const x=((i*79-cx*0.45)%(W+120)+W+120)%(W+120)-60;ctx.fillStyle=night?(i%2?'#0e3a5a':'#123e62'):(i%2?'#14708a':'#186680');ctx.beginPath();ctx.ellipse(x,GROUND+2,24+(i%3)*10,26+(i%4)*8,0,Math.PI,0);ctx.fill();}
     for(let i=0;i<10;i++){const fx=((W+60)-((frameN*0.5+i*11-cx*0.65)%(W+120)+W+120)%(W+120)),fy=wy+40+Math.sin(frameN*0.05+i)*4+(i%3)*7;px(ctx,'rgba(255,216,74,0.55)',fx,fy,4,2);px(ctx,'rgba(255,216,74,0.55)',fx+4,fy-1,2,1);}
     // the Ngibtal breadfruit tree
-    const tx=Math.round(L4.tree*T-cx);if(tx>-140&&tx<W+140){
+    const tx=Math.round(L4.tree*T-cx);if(!night&&tx>-140&&tx<W+140){
       ctx.fillStyle='#d8c890';ctx.beginPath();ctx.ellipse(tx,wy+2,46,9,0,Math.PI,0);ctx.fill();
       const tg=ctx.createLinearGradient(tx-14,0,tx+14,0);tg.addColorStop(0,'#4a3220');tg.addColorStop(0.5,'#7a5636');tg.addColorStop(1,'#3e2a1a');ctx.fillStyle=tg;ctx.fillRect(tx-14,22,28,GROUND-22);
       ctx.fillStyle='#0c2430';ctx.fillRect(tx-8,wy+6,16,GROUND-wy-14);ctx.fillStyle='#5a3e26';for(let y=26;y<GROUND;y+=9){ctx.fillRect(tx-14,y,4,2);ctx.fillRect(tx+10,y+4,4,2);}
@@ -1178,6 +1219,19 @@ function drawStory(){
     relief(()=>{ctx.arc(X(124),iy+28,2.2,0,7);},'#efe0b0');ctx.fillStyle='#3a2210';ctx.fillRect(X(124),iy+27,1,2);ctx.fillRect(X(128),iy+33,15,1);ctx.restore();
     for(const[a,b]of[[160,50],[180,54],[200,50]]){relief(()=>{ctx.arc(X(a),iy+b-6,4,0,7);},'#d9a866');ctx.strokeStyle='#e8e090';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(a)-5,iy+b-1);ctx.lineTo(X(a)+5,iy+b-1);ctx.stroke();for(let q=-4;q<=4;q+=2){ctx.beginPath();ctx.moveTo(X(a)+q,iy+b-1);ctx.lineTo(X(a)+q-1,iy+b+3);ctx.stroke();}
       relief(()=>{ctx.ellipse(X(a)+2,iy+b+2,7,2.5,0,0,7);},'#d9a866');}}
+  else if(lg.scene==='turtle'){
+    relief(()=>{ctx.arc(X(186),iy+16,9,0,7);},'#efe0b0');
+    for(const[a,b]of[[150,10],[122,22],[204,36],[34,12],[64,6],[96,14]])relief(()=>{ctx.arc(X(a),iy+b,1.4,0,7);},'#efe0b0');
+    relief(()=>{ctx.moveTo(ix-2,iy+48);ctx.quadraticCurveTo(X(96),iy+42,X(150),iy+54);ctx.lineTo(X(158),iy+ih+2);ctx.lineTo(ix-2,iy+ih+2);ctx.closePath();},'#e0c08a');
+    waves(X(152),ix+iw,iy+56);waves(X(160),ix+iw,iy+68);
+    fig(X(26),iy+58,1.1,0);fig(X(42),iy+58,1.1,1);
+    ctx.fillStyle='#8a5c30';for(let t=0;t<5;t++){ctx.fillRect(X(120)+t*k*7,iy+63-(t%2)*2,3,1);}
+    relief(()=>{ctx.ellipse(X(112),iy+66,7,2.4,-0.4,0,7);},'#d9a866');
+    relief(()=>{ctx.ellipse(X(98),iy+58,14,7,0,0,7);},'#d9a866');
+    ctx.strokeStyle='#3a2210';ctx.beginPath();ctx.moveTo(X(98)-9,iy+58);ctx.lineTo(X(98)+9,iy+58);ctx.moveTo(X(98)-3,iy+52);ctx.lineTo(X(98)-3,iy+64);ctx.moveTo(X(98)+4,iy+52);ctx.lineTo(X(98)+4,iy+64);ctx.stroke();
+    relief(()=>{ctx.ellipse(X(80),iy+60,4.5,3.2,0,0,7);},'#d9a866');ctx.fillStyle='#3a2210';ctx.fillRect(X(79),iy+59,1,1);
+    relief(()=>{ctx.ellipse(X(86),iy+66,8,2.4,0.5,0,7);},'#d9a866');
+    ctx.strokeStyle='#c8442c';for(let q=0;q<5;q++){ctx.beginPath();ctx.moveTo(X(83)+q*2,iy+66);ctx.quadraticCurveTo(X(84)+q*2,iy+71,X(80)+q*3,iy+75);ctx.stroke();}}
   else if(lg.scene==='lovers'){waves(ix,ix+iw,iy+62);
     for(const a of[106])relief(()=>{ctx.ellipse(X(a),iy+18,22,11,0,0,7);},'#7aa060');
     ctx.strokeStyle='#3a2210';for(const d of[-14,-7,0,7,14]){ctx.beginPath();ctx.moveTo(X(106),iy+26);ctx.quadraticCurveTo(X(106)+d*0.4,iy+44,X(106)+d,iy+62);ctx.stroke();}
