@@ -620,6 +620,11 @@ addEventListener('resize',layout);addEventListener('orientationchange',()=>setTi
 let state='title',paused=false,frameN=0,heroKey='fisher',titleSel=0;
 let tiles,items,enemies,beadsE,shots,parts,pops,bumps,xCount,P,ropes=[],monos=[],pits=PITS,exitX=0,areaBg='main',area='main',stash=null,warp=null,cam=0,time=300,timeTick=0,score=0,beads=0,lives=3,checkpoint=false,bags=0,best=store.get('bb_best',0);
 let stateT=0,flagY=176,fl={},combo=0,hurryPlayed=false,areaWater=null,areaDecor=null,areaWaterX=null,areaSulf=null,bonusDone=false,tolukGot=false;
+function callCroc(){if(enemies.filter(e=>e.hunter&&!e.free&&!e.gone).length>=3)return;
+  const p=P,wx=areaWaterX||[0,COLS*T];let side=Math.random()<0.5?-1:1;const xr=cam+W+6,xl=cam-52;
+  if(side>0&&xr>wx[1]-50)side=-1;if(side<0&&xl<wx[0])side=1;const x=side>0?xr:xl;if(x<wx[0]||x>wx[1]-50)return;
+  const e=spawnEnemy(['croc',0,0]);e.x=x;e.y=Math.max(areaWater+4,Math.min(GROUND-e.h-4,p.y+2));e.bx=e.x;e.by=e.y;e.dir=side>0?-1:1;e.active=true;e.hunter=true;e.cool=70;e.t=0;
+  enemies.push(e);pops.push({x:p.x-30,y:p.y-22,txt:'A CROC IS COMING!',t:70});sfx('kick');}
 function spawnEnemy([type,c,r=12]){
   if(SEA_PEACE.has(type)||type==='urchin'||type==='croc'){const sz={croc:[46,10],fish:[16,8],turtle:[26,14],shark:[38,10],wrasse:[26,16],gclam:[26,12],tturtle:[26,14],pfish:[16,8],urchin:[14,8]}[type];
     const x=c*T,y=type==='gclam'||type==='urchin'?(r+1)*T-sz[1]:r*T+2;
@@ -732,7 +737,7 @@ function updateSpear(){if(!LV.spear)return;const p=P,g=gun;
       if(SEA_PROTECTED.has(e.type)){g.st='broken';g.t=0;e.scare=90;e.dir=tx<e.x+e.w/2?1:-1;sfx('brk');pops.push({x:tx-30,y:ty-14,txt:'SPEAR BROKE!',t:80});pops.push({x:tx-40,y:ty-4,txt:'SURFACE FOR A NEW ONE',t:80});
         for(let k=0;k<7;k++)parts.push({x:tx,y:ty,vx:(Math.random()-0.5)*2.4,vy:-Math.random()*1.6,c:k%2?'#e4eaee':'#7a4220',s:2,t:40});return;}
       if(e.type==='croc'){g.st='reel';e.hits=(e.hits||0)+1;e.lunge=0;e.cool=80;sfx('stomp');if(e.hits>=2){e.free=true;e.dir=tx<e.x+e.w/2?1:-1;addScore(1000,e.x,e.y-8);pops.push({x:e.x,y:e.y-18,txt:'CROC FLED!',t:60});}else{e.flinch=24;e.x+=g.dir*6;pops.push({x:e.x+10,y:e.y-12,txt:'1 MORE!',t:40});}return;}
-      if(e.type==='fish'){e.gone=true;g.catchV=e.v;g.st='reel';fishN++;addScore(300+e.v*100,e.x,e.y-6);sfx('kick');return;}
+      if(e.type==='fish'){e.gone=true;g.catchV=e.v;g.st='reel';fishN++;if(LV.theme==='mdive')callCroc();addScore(300+e.v*100,e.x,e.y-6);sfx('kick');return;}
       if(e.type==='bag'){e.gone=true;bags++;pops.push({x:e.x-8,y:e.y-6,txt:'TRASH +',t:40});addScore(200);sfx('pop');g.st='reel';return;}
     }}
   else if(g.st==='reel'){g.d-=3.5;if(g.d<=0){g.d=0;g.st='load';g.t=0;if(g.catchV>=0)pops.push({x:p.x-6,y:p.y-12,txt:'FISH +1',t:40});g.catchV=-1;}}
@@ -806,6 +811,9 @@ function updateEnemies(){
     else if(e.mode==='sea'){if(e.scare>0)e.scare--;
       if(e.free){e.x+=e.dir*(e.type==='croc'?2.6:1.4);e.y-=e.type==='croc'?0:0.35;if(e.y<-30||e.x<cam-60||e.x>cam+W+60)e.gone=true;}
       else if(e.lunge>0){}
+      else if(e.hunter&&P.leaf<=0&&!P.dead){const dx=(P.x+P.w/2)-(e.x+e.w/2),dy=(P.y+P.h/2)-(e.y+e.h/2);if(Math.abs(dx)>6)e.dir=dx>0?1:-1;
+        if(!solidAt(e.x+(e.dir>0?e.w+1:-1),e.y+e.h/2))e.x+=e.dir*0.7;e.by+=Math.abs(dy)>3?Math.sign(dy)*0.35:0;
+        e.by=Math.max(areaWater+4,Math.min(GROUND-e.h-4,e.by));e.y=e.by+Math.sin(e.t*0.05)*2;e.bx=e.x;}
       else if(e.sp){const sp=e.sp*(e.scare>0?3:1);e.x+=e.dir*sp;if(Math.abs(e.x-e.bx)>e.range||solidAt(e.x+(e.dir>0?e.w+1:-1),e.y+e.h/2)){e.dir*=-1;e.x+=e.dir*sp;}
         e.y=e.by+Math.sin(e.t*0.03)*4;if(areaWater!=null&&e.y<areaWater+4)e.y=areaWater+4;}
       else if(e.type==='tturtle')e.y=e.by+Math.sin(e.t*0.02)*3;
@@ -1152,6 +1160,11 @@ function drawPlayer(cx){
     ctx.drawImage(im2,-Math.round(im2.width/2),-Math.round(im2.height/2));ctx.restore();return;}
   ctx.drawImage(img,Math.round(p.x-2-cx),Math.round(p.y+p.h-img.height));
 }
+function drawAirRed(){if(!LV.spear||!P||areaWater==null||!(state==='play'||state==='dying'))return;
+  const lim=LV.spear.air/3;if(breath>=lim||P.y<=areaWater+1)return;const f=Math.min(1,1-breath/lim);
+  const M=Math.max(W,H),pulse=0.78+0.22*Math.sin(frameN*(0.08+0.22*f)),a=(0.45+0.5*f)*pulse,r0=M*(0.30-0.26*f);
+  const g=ctx.createRadialGradient(W/2,H/2,Math.max(4,r0),W/2,H/2,M*0.6);g.addColorStop(0,'rgba(140,0,0,0)');g.addColorStop(0.5,'rgba(140,0,0,'+(a*0.45).toFixed(3)+')');g.addColorStop(1,'rgba(90,0,0,'+a.toFixed(3)+')');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);if(f>0.75){ctx.fillStyle='rgba(60,0,0,'+((f-0.75)*1.6*pulse).toFixed(3)+')';ctx.fillRect(0,0,W,H);}}
 function drawHUD(){
   const h=HEROES[heroKey];const c1=8,c2=Math.round(W*0.3),c3=Math.round(W*0.52),c4=Math.round(W*0.72);
   txt(h.name,c1,8);txt(String(score).padStart(6,'0'),c1,18);
@@ -1267,7 +1280,7 @@ function render(){
   if(state==='title'){drawTitle();return;}
   if(state==='intro'){drawIntro();return;}
   if(state==='story'){drawStory();return;}
-  drawWorld();drawHUD();
+  drawWorld();drawAirRed();drawHUD();
   if(state==='over')panel([['GAME OVER','#ff5a8a'],['SCORE '+String(score).padStart(6,'0')],['BEST  '+String(best).padStart(6,'0'),'#bff0ff'],['TAP TO TRY AGAIN','#ffd400',6]]);
   if(state==='clear'&&stateT>60){const more=lvIdx<LEVELS.length-1;panel([['WORLD '+LV.label+' CLEAR!','#ffd400'],['SCORE '+String(score).padStart(6,'0')],[LV.spear?'UDOUD '+beads+'  FISH '+fishN+'  SAVED '+savedN:'UDOUD '+beads+'   BAGS '+bags,'#bff0ff',6],['TOLUK '+(tolukGot?'FOUND!':'STILL HIDDEN'),tolukGot?'#ffd400':'#bff0ff',6],['THANK YOU FOR KEEPING','#fff',6],[LV.thanks,'#fff',6],[more?'NEXT: WORLD '+LEVELS[lvIdx+1].label:'MORE ISLANDS COMING SOON','#4aadd6',6],[stateT>90?'TAP FOR THE STORYBOARD':'',(frameN>>5)%2?'#fff':'#ffd400',6]]);}
   if(paused){ctx.fillStyle='rgba(0,0,0,0.5)';ctx.fillRect(0,0,W,H);txt('PAUSED',W/2,H/2-6,'#fff','center',8);}
