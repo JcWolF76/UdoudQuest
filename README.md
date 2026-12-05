@@ -6,7 +6,7 @@ An original side-scrolling platformer set in the Republic of Palau, built as a s
 
 ## The game
 
-Choose the Fisherman or the Voyager and run, jump, swim and dive through eight levels:
+Choose the Fisherman or the Voyager and run, jump, swim and dive through nine levels:
 
 - **1-1 Rock Islands:** beaches, crabs and hermit crabs, and plastic bags to stomp to clean the reef.
 - **1-2 The Mangroves:** moray eels, hopping mudskippers and kaeb canoes to ride across the water.
@@ -16,14 +16,15 @@ Choose the Fisherman or the Voyager and run, jump, swim and dive through eight l
 - **2-3 Ngemelis by Moonlight:** a full-moon night dive off Ngemelis with the big three-band Palauan speargun and its long reach. Tangled turtles are everywhere; free them, and reach the beach where a turtle has come ashore to nest.
 - **3-1 The Jungle River:** a jungle river with gaps in the bank where crocodiles leap from the water. Swing across on vines, ride log rafts, and use three new power-ups: the shell shield, which takes one hit; the vine grapple, which lets you swing from branch rings; and the drinking coconut, which makes you run faster and jump higher.
 - **3-2 The Stone Money Quarry:** a Rock Islands quarry where Yapese voyagers carved stone money (rai). Light the dark cave with the fire torch, dodge falling limestone and coconut crabs, then roll a rai down to the bamboo raft for a bonus.
+- **3-3 Boat to Ngemelis:** drive a skiff across the open sea, jumping rocks and waves, then land on Ngemelis as the sun sets and gather three pieces of driftwood to light your campfire for the night.
 
 Gather udoud, Palau's traditional bead money. Each world hides one toluk, a hawksbill-shell tray treasured as a women's valuable, in an invisible block, and secret areas: the Chandelier Cave, a hidden beach that slopes into the reef, the Milky Way lagoon and Ngardmau Waterfall.
 
 ## Storyboard legends
 
-Finishing a world opens a carved storyboard panel, in the style of the boards on a Palauan bai, with a short telling of a legend: Uab (1-1), Delerrok the money bird (1-2), Surech and Dulei (1-3), the Ngibtal breadfruit tree (2-1), Sechemlong and the Crocodile (2-2), the Turtle of Ngemelis (2-3), Dilitekuu, the Sea Woman (3-1), and the Stone Money of Yap (3-2). Tellings vary from village to village, and the captions are brief summaries rather than complete versions.
+Finishing a world opens a carved storyboard panel, in the style of the boards on a Palauan bai, with a short telling of a legend: Uab (1-1), Delerrok the money bird (1-2), Surech and Dulei (1-3), the Ngibtal breadfruit tree (2-1), Sechemlong and the Crocodile (2-2), the Turtle of Ngemelis (2-3), Dilitekuu, the Sea Woman (3-1), the Stone Money of Yap (3-2), and Ngerot Island (3-3). Tellings vary from village to village, and the captions are brief summaries rather than complete versions.
 
-The captions for 1-1, 2-1, 2-2, 2-3, 3-1 and 3-2 follow the summaries in Toru Aoyama, "Annotated Inventory of a Collection of Palauan Legends in the Belau National Museum," Kagoshima University Research Center for the South Pacific, Occasional Papers No. 30 (1996), pp. 113-125 (items A3-A5, A7-A8, A16, B15, B20, C23 and C24). The captions for 1-2 and 1-3 have not yet been checked against a written source.
+The captions for 1-1, 2-1, 2-2, 2-3, 3-1, 3-2 and 3-3 follow the summaries in Toru Aoyama, "Annotated Inventory of a Collection of Palauan Legends in the Belau National Museum," Kagoshima University Research Center for the South Pacific, Occasional Papers No. 30 (1996), pp. 113-125 (items A3-A5, A7-A8, A16, B15, B18, B20, C23 and C24). The captions for 1-2 and 1-3 have not yet been checked against a written source.
 
 ## Controls
 
