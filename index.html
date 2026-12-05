@@ -707,7 +707,7 @@ function updateSwim(){const p=P,dir=(inp.R?1:0)-(inp.L?1:0),max=p.onGround?1:1.3
   if(inp.U)for(const r of ropes){if(overlap(p,ropeBox(r))){p.climb=r;p.vx=0;p.vy=0;p.swim=false;return;}}
   if(dir){p.face=dir;if(p.vx*dir<0)p.vx+=dir*0.08;else if(Math.abs(p.vx)<max)p.vx=Math.min(max,Math.abs(p.vx)+0.05)*dir;else p.vx=dir*Math.max(max,Math.abs(p.vx)-0.05);}
   else{const f=p.onGround?0.07:0.02;if(Math.abs(p.vx)<=f)p.vx=0;else p.vx-=Math.sign(p.vx)*f;}
-  if(LV.spear){if(pressB&&gun.st==='ready')fireSpear();const under=p.y>areaWater+1;if(under){breath--;if(breath<LV.spear.air*0.25&&frameN%30===0)sfx('tick');if(breath<=0){breath=0;die(true);return;}}else breath=Math.min(LV.spear.air,breath+10);}
+  if(LV.spear){if(pressB&&gun.st==='ready')fireSpear();const under=p.y>areaWater+1;if(under){breath--;if(breath<LV.spear.air*0.25&&frameN%30===0)sfx('tick');if(breath<=0){breath=0;die(true);return;}}else breath=LV.spear.air;}
   if(pressA){const nearTop=p.y+p.h*0.5-areaWater<9;p.vy=nearTop?-3.2:-2.1;p.stroke=16;sfx('swim');}
   if(p.stroke>0)p.stroke--;
   p.vy+=inp.D?0.12:0.04;const vmax=inp.D?1.6:0.85;if(p.vy>vmax)p.vy=Math.max(vmax,p.vy-0.15);
@@ -724,7 +724,7 @@ function updateSwim(){const p=P,dir=(inp.R?1:0)-(inp.L?1:0),max=p.onGround?1:1.3
   for(const b of beadsE)if(!b.got&&overlap(p,b)){b.got=1;addBead();}
   beadsE=beadsE.filter(b=>!b.got);
 }
-function fireSpear(){const p=P,G0=IMG.guns[LV.spear.gun];gun.st='fly';gun.d=0;gun.dir=p.face;gun.y=p.y+7;gun.x0=p.face>0?p.x-2+G0.L:p.x+p.w+2-G0.L;gun.catchV=-1;sfx('throw');}
+function fireSpear(){const p=P,G0=IMG.guns[LV.spear.gun];gun.st='fly';gun.d=0;gun.dir=p.face;gun.y=gunY(p)+1;gun.x0=p.face>0?gunX(p,G0)+G0.L:gunX(p,G0)+G0.Wd-G0.L;gun.catchV=-1;sfx('throw');}
 function updateSpear(){if(!LV.spear)return;const p=P,g=gun;
   if(g.st==='fly'){g.d+=5;const tx=g.x0+g.dir*g.d,ty=g.y;
     if(g.d>=LV.spear.range||solidAt(tx,ty)){g.st='reel';if(solidAt(tx,ty))parts.push({x:tx,y:ty,vx:0,vy:-0.4,c:'#e8f0f4',s:2,t:10});return;}
@@ -1065,7 +1065,7 @@ function drawWorld(){
   for(const b of beadsE)ctx.drawImage(IMG.bead[(frameN>>3)%4],Math.round(b.x-cx),Math.round(b.y));
   for(const e of enemies)if(e.active&&(e.type!=='eel'||e.flipped))drawEnemy(e,cx);
   for(const s of shots)ctx.drawImage(IMG.shot[(s.t>>2)%4],Math.round(s.x-cx),Math.round(s.y));
-  if(state!=='warp'){drawPlayer(cx);if(P&&P.leaf>0&&!P.hidden&&(P.leaf>180||(frameN>>3)%2)){const lx=Math.round(P.x-cx),ly=Math.round(P.y+P.h-(P.big?17:9));px(ctx,'#d8e070',lx,ly,12,1);px(ctx,'#b8d050',lx+1,ly+1,3,2);px(ctx,'#b8d050',lx+7,ly+1,3,2);px(ctx,'#d8e070',lx+4,ly+1,2,3);}if(state==='play'||state==='dying')drawGun(cx);}
+  if(state!=='warp'){const gunBack=(state==='play'||state==='dying')&&P&&prone(P);if(gunBack)drawGun(cx);drawPlayer(cx);if(P&&P.leaf>0&&!P.hidden&&prone(P)&&(P.leaf>180||(frameN>>3)%2)){const nx=Math.round(P.x+P.w/2-cx+P.face*(P.big?3:2)),ny=Math.round(P.y+P.h/2);px(ctx,'#d8e070',nx,ny-6,1,12);px(ctx,'#b8d050',nx+P.face,ny-5,2,3);px(ctx,'#b8d050',nx+P.face,ny+2,2,3);}else if(P&&P.leaf>0&&!P.hidden&&(P.leaf>180||(frameN>>3)%2)){const lx=Math.round(P.x-cx),ly=Math.round(P.y+P.h-(P.big?17:9));px(ctx,'#d8e070',lx,ly,12,1);px(ctx,'#b8d050',lx+1,ly+1,3,2);px(ctx,'#b8d050',lx+7,ly+1,3,2);px(ctx,'#d8e070',lx+4,ly+1,2,3);}if((state==='play'||state==='dying')&&!gunBack)drawGun(cx);}
   for(const q of parts){ctx.fillStyle=q.c;ctx.fillRect(Math.round(q.x-cx),Math.round(q.y),q.s,q.s);}
   for(const q of pops)txt(q.txt,q.x-cx,q.y,'#fff','left',8);
   if(areaWater!=null){const wy=areaWater,ox0=areaWaterX?Math.max(0,areaWaterX[0]-cx):0,ox1=areaWaterX?Math.min(W,areaWaterX[1]-cx):W;if(ox1>ox0){ctx.fillStyle=areaBg==='milky'?'rgba(230,255,250,0.16)':'rgba(20,110,160,0.14)';ctx.fillRect(ox0,wy,ox1-ox0,(areaSulf??H)-wy);}
@@ -1107,9 +1107,12 @@ function drawSea(e,cx){const f=(e.t>>4)%2,x=Math.round(e.x-cx),y=Math.round(e.y)
   if(e.type==='gclam'){const open=Math.max(0,Math.sin(frameN*0.025+e.bx));const gap=Math.round(open*4),by=y+e.h;ctx.drawImage(IMG.clam,x-1,by-12);px(ctx,'#2f5fd0',x+2,by-8-gap,22,gap+1);px(ctx,'#7a4ad8',x+5,by-8-gap,4,1);px(ctx,'#3ad0c8',x+13,by-8-gap,5,1);ctx.drawImage(IMG.clamTop,x-1,by-16-gap);return true;}
   if(e.type==='urchin'){ctx.drawImage(IMG.urchin,x-1,y-4);return true;}
   return false;}
+const prone=p=>p.swim&&!p.onGround&&!p.dead&&!p.climb;
+const gunY=p=>Math.round(prone(p)?p.y+p.h/2+1:p.y+6);
+const gunX=(p,G0)=>prone(p)?(p.face>0?p.x+p.w/2-6:p.x+p.w/2+6-G0.Wd):(p.face>0?p.x-2:p.x+p.w+2-G0.Wd);
 function drawGun(cx){const p=P,g=gun;if(!LV.spear||!p.swim||p.hidden)return;
   const G0=IMG.guns[LV.spear.gun],R=p.face>0,kind=g.st==='ready'?'ready':(g.st==='load'&&g.t>LV.spear.load*0.5?'load':'fired'),img=G0[kind];const im=R?img:cached('gunL'+LV.spear.gun+kind,()=>flipH(img));
-  const gx=Math.round(R?p.x-cx-2:p.x-cx+p.w+2-G0.Wd),gy=Math.round(p.y+6);if(g.st!=='broken')ctx.drawImage(im,gx,gy);else{ctx.globalAlpha=0.55;ctx.drawImage(im,gx,gy);ctx.globalAlpha=1;}
+  const gx=Math.round(gunX(p,G0)-cx),gy=gunY(p);if(g.st!=='broken')ctx.drawImage(im,gx,gy);else{ctx.globalAlpha=0.55;ctx.drawImage(im,gx,gy);ctx.globalAlpha=1;}
   if(g.st==='fly'||g.st==='reel'){const tx=Math.round(g.x0+g.dir*g.d-cx),ty=Math.round(g.y),mx=R?gx+G0.L:gx+G0.Wd-G0.L;const tail=tx-g.dir*22;
     ctx.strokeStyle='rgba(235,245,250,0.55)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(mx+0.5,gy+1.5);ctx.lineTo(tail+0.5,ty+0.5);ctx.stroke();
     px(ctx,'#e4eaee',Math.min(tail,tx),ty,22,1);px(ctx,'#9aa4ac',tx-g.dir*3,ty-1,1,1);px(ctx,'#ffffff',tx,ty,1,1);
@@ -1143,6 +1146,10 @@ function drawPlayer(cx){
   const flip=p.climb?((Math.floor(p.anim*3)%2)===1):p.face<0;
   const img=spr(big?h.big:h.small,frame,flip,pal);
   if(p.crouch&&state==='play'){ctx.drawImage(img,Math.round(p.x-2-cx),Math.round(p.y+p.h-15),16,15);return;}
+  if(prone(p)&&state==='play'){const kick=p.stroke>4?1:((frameN>>(Math.abs(p.vx)>0.3||p.vy<-0.3?3:5))%2);
+    const im2=spr(big?h.big:h.small,kick,p.face<0,pal),tilt=Math.max(-0.4,Math.min(0.4,p.vy*0.28));
+    ctx.save();ctx.translate(Math.round(p.x+p.w/2-cx),Math.round(p.y+p.h/2));ctx.rotate(p.face>0?Math.PI/2+tilt:-(Math.PI/2+tilt));
+    ctx.drawImage(im2,-Math.round(im2.width/2),-Math.round(im2.height/2));ctx.restore();return;}
   ctx.drawImage(img,Math.round(p.x-2-cx),Math.round(p.y+p.h-img.height));
 }
 function drawHUD(){
