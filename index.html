@@ -1471,7 +1471,7 @@ function lvButtons(){const n=LEVELS.length,gap=n>6?4:8,w=Math.min(40,Math.floor(
 function titleCards(){const w=74,h=92,gap=16,y=Math.round(H*0.32);return[{x:Math.round(W/2-w-gap/2),y,w,h},{x:Math.round(W/2+gap/2),y,w,h}];}
 function drawTitle(){
   cam=0;areaBg=LV.theme;drawBG(0);const mg=LV.theme==='mangrove';for(const c of PALMS.slice(0,3))ctx.drawImage(mg?IMG.mangrove:IMG.palm,c*T-(mg?22:14),GROUND-(mg?78:62));
-  const TS=TILESETS[LV.theme]();for(let c=0;c<=Math.ceil(W/T);c++){ctx.drawImage(TS.top,c*T,GROUND);ctx.drawImage(TS.body,c*T,GROUND+16);}
+  const TS=(TILESETS[LV.theme]||TILESETS.beach)();for(let c=0;c<=Math.ceil(W/T);c++){ctx.drawImage(TS.top,c*T,GROUND);ctx.drawImage(TS.body,c*T,GROUND+16);}
   ctx.fillStyle='rgba(4,30,46,0.55)';ctx.fillRect(0,0,W,H);
   txt('UDOUD QUEST',W/2,14,'#ffd400','center',16);txt("GATHER PALAU'S MONEY BEADS",W/2,36,'#bff0ff','center',8);
   txt('CHOOSE YOUR HERO',W/2,Math.round(H*0.32)-14,'#fff','center',8);
@@ -1586,7 +1586,7 @@ function panel(lines){const h=lines.length*14+20,w=Math.min(W-16,250),x=Math.rou
   lines.forEach((l,i)=>txt(l[0],W/2,y+12+i*14,l[1]||'#fff','center',l[2]||8));}
 function render(){
   ctx.imageSmoothingEnabled=false;
-  if(state==='title'){drawTitle();return;}
+  if(state==='title'){const sw=areaWater,swx=areaWaterX,ss=areaSulf;areaWater=LV.water??null;areaWaterX=LV.waterX||null;areaSulf=null;try{drawTitle();}finally{areaWater=sw;areaWaterX=swx;areaSulf=ss;}return;}
   if(state==='intro'){drawIntro();return;}
   if(state==='story'){drawStory();return;}
   drawWorld();drawAirRed();drawHUD();
