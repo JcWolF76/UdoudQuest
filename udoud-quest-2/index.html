@@ -560,8 +560,7 @@ function drawHero(h,x,y,o){
   ctx.fillStyle=H.shade;ctx.beginPath();ctx.arc(hx-5,hy+1,3,0,Math.PI*2);ctx.fill();
   ctx.fillStyle=H.skin;ctx.beginPath();ctx.ellipse(hx+11.5,hy+1.5,3,2.6,0,0,Math.PI*2);ctx.fill();
   if(h===0){ctx.fillStyle=H.hair;ctx.beginPath();ctx.arc(hx,hy-1,12.6,Math.PI*0.98,Math.PI*1.98);ctx.fill();
-    ctx.beginPath();ctx.moveTo(hx-9,hy+2);ctx.quadraticCurveTo(hx-6,hy+16,hx+4,hy+13);ctx.quadraticCurveTo(hx+10,hy+12,hx+12,hy+5);ctx.lineTo(hx+9,hy+5);ctx.quadraticCurveTo(hx+5,hy+9,hx-2,hy+7);ctx.quadraticCurveTo(hx-5,hy+5,hx-6,hy+1);ctx.fill();
-    ctx.fillStyle=H.band;ctx.fillRect(hx-12.5,hy-8,25,4.5);ctx.fillStyle=H.hair;for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(hx-10+i*5,hy-8);ctx.lineTo(hx-7.5+i*5,hy-3.5);ctx.lineTo(hx-5+i*5,hy-8);ctx.fill();}}
+    ctx.fillStyle=H.band;ctx.fillRect(hx-12.3,hy-10.5,24.6,4.5);ctx.fillStyle=H.hair;for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(hx-10+i*5,hy-10.5);ctx.lineTo(hx-7.5+i*5,hy-6);ctx.lineTo(hx-5+i*5,hy-10.5);ctx.fill();}}
   else{ctx.fillStyle=H.hair;ctx.beginPath();ctx.arc(hx,hy-1,12.8,Math.PI*0.92,Math.PI*1.95);ctx.quadraticCurveTo(hx+8,hy-7,hx+2,hy-7);ctx.fill();
     ctx.save();ctx.translate(hx-8,hy-8);ctx.fillStyle=H.band;for(let i=0;i<5;i++){ctx.rotate(Math.PI*2/5);ctx.beginPath();ctx.ellipse(0,-3.5,2.6,4,0,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#ffd34d';ctx.beginPath();ctx.arc(0,0,1.6,0,Math.PI*2);ctx.fill();ctx.restore();}
   if(o.strong){ctx.fillStyle='#3f9a3f';for(let i=0;i<5;i++){ctx.save();ctx.translate(hx-8+i*4.5,hy-10);ctx.rotate(-0.6+i*0.3);ctx.beginPath();ctx.ellipse(0,-6,2.4,7,0,0,Math.PI*2);ctx.fill();ctx.restore();}}
