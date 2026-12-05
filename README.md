@@ -5,12 +5,13 @@ An original side-scrolling platformer set in the Republic of Palau, built as a s
 **Play it:** https://jcwolf76.github.io/UdoudQuest/ (choose a game)
 
 - **Udoud Quest** (the original pixel-art game): https://jcwolf76.github.io/UdoudQuest/classic/
-- **Udoud Quest 2** (smooth, fully drawn art): coming soon
+- **Udoud Quest 2** (smooth, fully drawn art; first level playable): https://jcwolf76.github.io/UdoudQuest/udoud-quest-2/
 
 ## Repository layout
 
 - `index.html`: the landing page where players choose a game
 - `classic/`: the original game, with its own icons and home-screen manifest
+- `udoud-quest-2/`: the new game, drawn entirely with canvas paths (no image files)
 - `assets/`: images used by the landing page
 
 ## The game
