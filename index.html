@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <meta charset="utf-8">
-<title>Udoud Quest — Choose a Game</title>
+<title>Udoud Quest</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Original platformers set in the Republic of Palau.">
+<meta name="description" content="An original platformer set in the Republic of Palau.">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -30,17 +30,12 @@ header{text-align:center;margin:8px 0 28px}
 h1{font-family:"Press Start 2P",monospace;color:var(--gold);font-size:clamp(22px,5vw,40px);margin:0 0 14px;
   text-shadow:0 4px 0 #8a5a00,0 6px 14px rgba(0,0,0,.5);letter-spacing:2px}
 header p{margin:0;color:var(--muted);font-size:clamp(16px,2.4vw,20px)}
-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;width:100%;max-width:960px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),460px));justify-content:center;gap:24px;width:100%;max-width:960px}
 .card{display:flex;flex-direction:column;background:rgba(6,32,46,.72);border:2px solid rgba(255,255,255,.12);
   border-radius:18px;overflow:hidden;color:inherit;text-decoration:none;
   box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
 a.card:hover,a.card:focus-visible{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 16px 36px rgba(0,0,0,.45);outline:none}
 .shot{aspect-ratio:16/9;width:100%;height:auto;display:block;object-fit:cover;background:#0b3a52}
-.soon{display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;
-  background:linear-gradient(#ffb36b 0%,#ff8a7a 30%,#5fb3d0 55%,#1f7fa3 56%,#0b4f6e 100%)}
-.soon::before{content:"";position:absolute;left:-10%;right:-10%;bottom:30%;height:28%;
-  background:radial-gradient(60% 100% at 30% 100%,#2f7a3f 60%,transparent 61%),radial-gradient(45% 90% at 75% 100%,#3d8f4c 60%,transparent 61%)}
-.soon span{position:relative;font-weight:800;font-size:22px;color:#fff;background:rgba(6,32,46,.6);padding:8px 18px;border-radius:999px}
 .body{padding:18px 20px 22px;display:flex;flex-direction:column;gap:8px;flex:1}
 .body h2{margin:0;font-size:26px;line-height:1.1}
 .classic h2{font-family:"Press Start 2P",monospace;font-size:17px;line-height:1.5;color:var(--gold)}
@@ -48,14 +43,13 @@ a.card:hover,a.card:focus-visible{transform:translateY(-4px);border-color:var(--
 .body p{margin:0;color:#cfe6ef;font-size:17px;line-height:1.4;flex:1}
 .btn{align-self:flex-start;margin-top:10px;background:var(--gold);color:#3a2600;font-weight:800;font-size:18px;
   padding:10px 22px;border-radius:12px;box-shadow:0 4px 0 #b88a00}
-.btn.off{background:rgba(255,255,255,.14);color:var(--muted);box-shadow:none}
 footer{margin-top:32px;color:var(--muted);font-size:14px;text-align:center}
 footer a{color:var(--ink)}
 </style>
 <body>
 <header>
   <h1>UDOUD QUEST</h1>
-  <p>Original platformers set in the Republic of Palau</p>
+  <p>An original platformer set in the Republic of Palau</p>
 </header>
 <main>
   <a class="card classic" href="classic/">
@@ -64,15 +58,6 @@ footer a{color:var(--ink)}
       <span class="tag">The original · nine levels</span>
       <h2>Udoud Quest</h2>
       <p>The pixel-art adventure. Run, swim and free-dive through the Rock Islands, Jellyfish Lake and the stone money quarry, and uncover a Palauan legend at the end of every world.</p>
-      <span class="btn">Play</span>
-    </div>
-  </a>
-  <a class="card" href="udoud-quest-2/">
-    <img class="shot" src="assets/quest2-preview.png" alt="Udoud Quest 2: the Fisherman jumps toward woven bead blocks on a beach in the Rock Islands, with a crab below" width="960" height="540">
-    <div class="body">
-      <span class="tag">New · first level playable</span>
-      <h2>Udoud Quest 2</h2>
-      <p>A new adventure with smooth, fully drawn art. Run the beaches of the Rock Islands, stomp crabs, kick hermit crab shells, drink a young coconut for strength and raise the flag at the bai.</p>
       <span class="btn">Play</span>
     </div>
   </a>
