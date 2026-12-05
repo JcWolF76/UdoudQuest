@@ -40,7 +40,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 #pad .arm.on{background:var(--on)}
 #pad svg{width:46%;height:46%;fill:#fff}
 #tb{position:absolute;display:flex;gap:8px;z-index:5}
-#tb button{width:40px;height:40px;border-radius:10px;border:2px solid var(--edge);background:rgba(0,0,0,.35);color:#fff;font:12px 'Press Start 2P',monospace;padding:0;touch-action:manipulation}
+#tb button{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;border:2px solid var(--edge);background:rgba(0,0,0,.35);color:#fff;font:12px 'Press Start 2P',monospace;padding:0;touch-action:manipulation}
 #tb button:focus-visible{outline:2px solid #ffd400}
 .hide{display:none!important}
 </style>
@@ -48,7 +48,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 <div id="pad" class="ctl"><span id="pU" class="arm u"><svg viewBox="0 0 10 10"><path d="M1 7 5 2l4 5z"/></svg></span><span id="pL" class="arm l"><svg viewBox="0 0 10 10"><path d="M7 1 2 5l5 4z"/></svg></span><span id="pR" class="arm r"><svg viewBox="0 0 10 10"><path d="M3 1l5 4-5 4z"/></svg></span><span id="pD" class="arm d"><svg viewBox="0 0 10 10"><path d="M1 3l4 5 4-5z"/></svg></span><i class="hub"></i></div>
 <div id="bB" class="ctl" data-l="RUN">B</div>
 <div id="bA" class="ctl" data-l="JUMP">A</div>
-<div id="tb"><button id="bPause" aria-label="Pause">II</button><button id="bSnd" aria-label="Sound on or off">&#9835;</button><button id="bFull" aria-label="Full screen" hidden>&#x26F6;</button></div>
+<div id="tb"><button id="bHome" aria-label="Home: choose a game"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M8 1.5 1 7.5h2v7h4v-4h2v4h4v-7h2z" fill="currentColor"/></svg></button><button id="bPause" aria-label="Pause">II</button><button id="bSnd" aria-label="Sound on or off">&#9835;</button><button id="bFull" aria-label="Full screen" hidden>&#x26F6;</button></div>
 <div id="probe" style="position:absolute;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"></div>
 <script>
 {
@@ -738,8 +738,10 @@ function layout(){
   Object.assign(elA.style,{left:ax+'px',top:ay+'px',width:abs+'px',height:abs+'px'});
   Object.assign(elB.style,{left:bx+'px',top:by+'px',width:abs+'px',height:abs+'px'});
   G={pad:{x:px0,y:py,w:pw,h:pw},a:{x:ax+abs/2,y:ay+abs/2},b:{x:bx+abs/2,y:by+abs/2},r:abs/2};
+  elTb.style.flexDirection='';
   if(portrait&&pads)Object.assign(elTb.style,{right:(sa.r+12)+'px',top:(top+cssH+10)+'px',left:'auto'});
-  else if(pads)Object.assign(elTb.style,{right:(sa.r+12)+'px',top:(sa.t+10)+'px',left:'auto'});
+  else if(pads){const n=[...elTb.children].filter(e=>!e.hidden).length,side=(vw-cssW)/2-sa.r-12,col=n*40+(n-1)*8>side&&sa.t+10+n*48<ay-8;
+    Object.assign(elTb.style,{right:(sa.r+12)+'px',top:(sa.t+10)+'px',left:'auto',flexDirection:col?'column':''});}
   else Object.assign(elTb.style,{right:(sa.r+10)+'px',top:(top+8)+'px',left:'auto'});
 }
 addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,200));
@@ -1156,6 +1158,7 @@ function tapAt(cx,cy){
 }
 function togglePause(){if(state==='title')return;paused=!paused;document.getElementById('bPause').textContent=paused?'▶':'II';sfx('pause');if(!paused&&ac)nextT=ac.currentTime+0.05;}
 document.getElementById('bPause').addEventListener('click',()=>{initAudio();togglePause();});
+document.getElementById('bHome').addEventListener('click',()=>{if(state!=='title'){if(!paused)togglePause();if(!confirm('Leave this game and go back to the home page?'))return;}location.href='../';});
 const bSnd=document.getElementById('bSnd');
 function setMute(m){muted=m;store.set('bb_muted',m);bSnd.style.opacity=m?0.45:1;bSnd.setAttribute('aria-pressed',String(!m));if(master)master.gain.value=m?0:0.5;}
 bSnd.addEventListener('click',()=>{initAudio();setMute(!muted);});
@@ -1484,7 +1487,7 @@ function drawHUD(){
 }
 function lvButtons(){const n=LEVELS.length,gap=n>6?4:8,w=Math.min(40,Math.floor((W-12-(n-1)*gap)/n)),h=16,tot=n*w+(n-1)*gap,y=192;return LEVELS.map((l,i)=>({x:Math.round(W/2-tot/2+i*(w+gap)),y,w,h}));}
 function titleCards(){const w=74,h=92,gap=16,y=Math.round(H*0.32);return[{x:Math.round(W/2-w-gap/2),y,w,h},{x:Math.round(W/2+gap/2),y,w,h}];}
-const BUILD='V36 DEC 5';
+const BUILD='V37 DEC 5';
 function drawTitle(){
   cam=0;areaBg=LV.theme;drawBG(0);const mg=LV.theme==='mangrove';for(const c of PALMS.slice(0,3))ctx.drawImage(mg?IMG.mangrove:IMG.palm,c*T-(mg?22:14),GROUND-(mg?78:62));
   const TS=(TILESETS[LV.theme]||TILESETS.beach)();for(let c=0;c<=Math.ceil(W/T);c++){ctx.drawImage(TS.top,c*T,GROUND);ctx.drawImage(TS.body,c*T,GROUND+16);}
