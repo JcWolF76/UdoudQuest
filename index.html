@@ -837,7 +837,8 @@ function updateEnemies(){
   for(const e of live){if(e.type==='hermit'&&e.mode==='slide'){for(const o of live)if(o!==e&&!o.flipped&&o.type!=='gjelly'&&overlap(e,o)){flipKill(o);comboScore(o.x,o.y);}}}
   for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){const a=live[i],b=live[j];if(a.mode!=='walk'||b.mode!=='walk'||a.type==='bag'||b.type==='bag')continue;if(overlap(a,b)){if(a.x<b.x){a.dir=-1;b.dir=1;}else{a.dir=1;b.dir=-1;}}}
   if(!P.dead)for(const e of live){if(e.flipped||!overlap(P,e))continue;
-    if(e.type==='croc'){if(e.free||P.leaf>0){if(P.leaf>0&&!e.free&&!e.calmed){e.calmed=1;e.dir=P.x<e.x?1:-1;e.lunge=0;}continue;}hurt();break;}
+    if(e.type==='croc'){if(e.free||P.leaf>0){if(P.leaf>0&&!e.free&&!e.calmed){e.calmed=1;e.dir=P.x<e.x?1:-1;e.lunge=0;}continue;}
+      const jw=Math.round(e.w/3),jaws={x:e.dir>0?e.x+e.w-jw:e.x,y:e.y-2,w:jw,h:e.h+4};if(!overlap(P,jaws))continue;hurt();break;}
     if(SEA_PEACE.has(e.type)){if(e.type==='tturtle'&&!e.free){e.free=true;e.dir=P.x<e.x?1:-1;savedN++;addScore(2000,e.x,e.y-8);pops.push({x:e.x-16,y:e.y-20,txt:'TURTLE FREED!',t:70});sfx('oneup');for(let k=0;k<8;k++)parts.push({x:e.x+13,y:e.y+7,vx:Math.cos(k)*1.2,vy:Math.sin(k)*1.2,c:'#d8dcde',s:2,t:26});}
       else if(e.type==='pfish'&&!e.free){e.free=true;e.dir=P.x<e.x?1:-1;savedN++;addScore(1000,e.x,e.y-8);pops.push({x:e.x-16,y:e.y-20,txt:'PLASTIC OFF!',t:60});sfx('power');for(let k=0;k<6;k++)parts.push({x:e.x+8,y:e.y+4,vx:Math.cos(k)*1.4,vy:Math.sin(k)*1.4,c:'#f4f8fa',s:2,t:24});}
       continue;}
