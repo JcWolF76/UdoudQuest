@@ -206,14 +206,16 @@ function buildLevel(){
   const O=(c,r)=>beads.push({x:c*T+T/2,y:r*T+T/2,got:false,ph:c*0.7});
   // a coconut lying on the sand: it stays where it is until the hero picks it up
   const C=c=>items.push({type:'coco',x:c*T+T/2,y:10*T,vx:0,vy:0,w:30,h:34,emerge:1,baseY:10*T,dir:1,onGround:true,still:true});
+  // a little Rock Island: you stand on its green top; its narrow undercut stem blocks you too
+  const I=(a,b,top)=>{for(let c=a;c<=b;c++)grid[top][c]=9;const m=Math.round((a+b)/2);for(let r=top+1;r<10;r++)grid[r][m]=9;decos.push({type:'outcrop',c:(a+b+1)/2,a,b,top});};
   const E=(type,c)=>enemies.push({type,c});
   const D=(type,c,o)=>decos.push(Object.assign({type,c},o||{}));
   // 1. the beach
   G(0,28);G(23,28,9);D('palm',1.6,{lean:-0.25});D('palm',6.5,{lean:0.2});D('bush',4);D('bush',21);
   O(10,7);O(14,7);C(12);
   O(16,6);O(17,5);O(18,5);O(19,6);E('crab',18);E('crab',26);
-  // 2. limestone outcrops on the sand: a low rock, then a tall one with beads above
-  G(32,50);D('palm',33.5,{lean:0.15});D('bush',49);R(36,8);R(37,8);R(40,6);R(41,6);R(42,6);for(let c=40;c<=43;c++)O(c,5);
+  // 2. two little rock islands on the beach: a low one, then a tall one with beads above
+  G(32,50);D('palm',33.5,{lean:0.15});D('bush',49);I(35,37,8);I(40,42,6);for(let c=40;c<=43;c++)O(c,5);
   for(let c=29;c<=31;c++)O(c,7);
   E('hermit',44);E('crab',48);O(47,7);
   // 3. limestone outcrop
@@ -407,6 +409,27 @@ function island(x,base,w,h,top,side,shade){
   ctx.bezierCurveTo(x-w*0.48,base-h*1.05,x+w*0.48,base-h*1.08,x+w*0.5,base-h*0.5);
   ctx.bezierCurveTo(x+w*0.3,base-h*0.38,x-w*0.3,base-h*0.4,x-w*0.5,base-h*0.5);ctx.fill();
   ctx.fillStyle=shade;ctx.beginPath();ctx.ellipse(x-w*0.12,base-h*0.78,w*0.18,h*0.12,-0.3,0,Math.PI*2);ctx.fill();
+}
+// a Rock Island standing on the beach, in the same mushroom shape as the islands out at sea
+function drawOutcrop(d){
+  const x=d.c*T,w=(d.b-d.a+1)*T,top=d.top*T,base=10*T,neck=T*(0.42+0.05*(10-d.top)),capB=top+T*1.25;
+  ctx.fillStyle='rgba(120,80,40,.25)';ctx.beginPath();ctx.ellipse(x,base+3,neck*1.8,6,0,0,Math.PI*2);ctx.fill();
+  const g=ctx.createLinearGradient(x-w/2,0,x+w/2,0);g.addColorStop(0,'#b9c1b2');g.addColorStop(0.55,'#a2ab9c');g.addColorStop(1,'#7f8a7c');ctx.fillStyle=g;
+  ctx.beginPath();ctx.moveTo(x-neck*1.7,base+2);
+  ctx.bezierCurveTo(x-neck*0.95,base-T*0.3,x-neck,capB+T*0.2,x-w*0.42,capB);
+  ctx.bezierCurveTo(x-w*0.6,capB-T*0.3,x-w*0.58,top+8,x-w*0.46,top+6);
+  ctx.lineTo(x+w*0.46,top+6);
+  ctx.bezierCurveTo(x+w*0.58,top+8,x+w*0.6,capB-T*0.3,x+w*0.42,capB);
+  ctx.bezierCurveTo(x+neck,capB+T*0.2,x+neck*0.95,base-T*0.3,x+neck*1.7,base+2);ctx.closePath();ctx.fill();
+  // the dark undercut beneath the cap
+  ctx.fillStyle='rgba(60,70,60,.28)';ctx.beginPath();ctx.moveTo(x-w*0.42,capB);ctx.quadraticCurveTo(x,capB+T*0.32,x+w*0.42,capB);ctx.quadraticCurveTo(x,capB+T*0.12,x-w*0.42,capB);ctx.fill();
+  ctx.strokeStyle='rgba(80,90,80,.35)';ctx.lineWidth=2;ctx.lineCap='round';
+  for(const [a,b,c2] of [[-0.3,0.35,0.55],[0.2,0.3,0.5],[-0.05,0.6,0.8]]){ctx.beginPath();ctx.moveTo(x+w*a,top+T*b);ctx.lineTo(x+w*a+6,top+T*c2);ctx.stroke();}
+  // green jungle top, rounded like the islands at sea
+  const gg=ctx.createLinearGradient(0,top-14,0,top+20);gg.addColorStop(0,'#5fb35a');gg.addColorStop(1,'#33803f');ctx.fillStyle=gg;
+  ctx.beginPath();ctx.moveTo(x-w*0.52,top+12);ctx.bezierCurveTo(x-w*0.52,top-12,x+w*0.52,top-12,x+w*0.52,top+12);
+  ctx.bezierCurveTo(x+w*0.3,top+20,x-w*0.3,top+20,x-w*0.52,top+12);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.16)';ctx.beginPath();ctx.ellipse(x-w*0.15,top-1,w*0.2,5,-0.15,0,Math.PI*2);ctx.fill();
 }
 function cloud(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);
   ctx.fillStyle='rgba(190,225,240,.9)';for(const [cx,cy,r] of [[-40,8,24],[-8,0,34],[30,6,26],[58,12,16]]){ctx.beginPath();ctx.arc(cx,cy+6,r,0,Math.PI*2);ctx.fill();}
@@ -708,7 +731,7 @@ function drawWorld(){
   ctx.fillStyle=waterGrad;ctx.fillRect(camX-10,SURF,viewW+20,VH-SURF);
   ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.moveTo(camX-10,SURF);for(let x=Math.floor(camX/16)*16-16;x<=camX+viewW+16;x+=16)ctx.lineTo(x,SURF+Math.sin(x*0.05+clock*3)*2.5-1);ctx.lineTo(camX+viewW+10,SURF+4);ctx.lineTo(camX-10,SURF+4);ctx.fill();
   if(camX+viewW>BAI_C*T-200)drawBai();
-  for(const d of decos){if(d.c*T<camX-300||d.c*T>camX+viewW+300)continue;if(d.type==='palm')drawPalm(d.c,d.lean);else if(d.type==='bush')drawBush(d.c);else if(d.type==='post')drawPost(d.c);}
+  for(const d of decos){if(d.c*T<camX-300||d.c*T>camX+viewW+300)continue;if(d.type==='palm')drawPalm(d.c,d.lean);else if(d.type==='bush')drawBush(d.c);else if(d.type==='post')drawPost(d.c);else if(d.type==='outcrop')drawOutcrop(d);}
   if(camX+viewW>POLE_C*T-100)drawPole();
   for(const it of items)drawCoconut(it);
   drawTiles(c0,c1);
