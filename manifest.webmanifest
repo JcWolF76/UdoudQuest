@@ -1,11 +1,10 @@
 {
   "name": "Udoud Quest",
   "short_name": "Udoud Quest",
-  "description": "An original platformer set in Palau.",
+  "description": "Original platformers set in Palau.",
   "start_url": "./",
   "scope": "./",
-  "display": "fullscreen",
-  "orientation": "landscape",
+  "display": "standalone",
   "background_color": "#06202e",
   "theme_color": "#06202e",
   "icons": [

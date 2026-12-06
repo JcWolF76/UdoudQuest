@@ -2,7 +2,13 @@
 
 An original side-scrolling platformer set in the Republic of Palau, built as a single HTML5 canvas page for phones, tablets and computers.
 
-**Play it:** https://jcwolf76.github.io/UdoudQuest/
+**Play it:** https://jcwolf76.github.io/UdoudQuest/ (landing page) or straight into the game at https://jcwolf76.github.io/UdoudQuest/classic/
+
+## Repository layout
+
+- `index.html`: the landing page, with a card for each released game
+- `classic/`: the original game, with its own icons and home-screen manifest
+- `assets/`: images used by the landing page
 
 ## The game
 
