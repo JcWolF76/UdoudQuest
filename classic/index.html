@@ -62,11 +62,11 @@ const PAL={K:'#2a1a12',H:'#1b1410',S:'#9a6440',s:'#6e452c',W:'#ffffff',E:'#1a1a1
 const GOLD={id:'g',T:'#ff8c1a',t:'#c0600a',B:'#fff2c0',b:'#d8c890',Y:'#fff2c0',y:'#d8c890'};
 const STARP=[{id:'s0',T:'#ffd400',t:'#d89a00',B:'#ff5a8a',b:'#b3263e',Y:'#4aadd6',y:'#1f6fa8'},{id:'s1',T:'#4aadd6',t:'#1f6fa8',B:'#ffd400',b:'#d89a00',Y:'#ff5a8a',y:'#b3263e'},{id:'s2',T:'#ffffff',t:'#cccccc',B:'#1f9e8e',b:'#14706a',Y:'#ff8c1a',y:'#c0600a'}];
 const SPR={
-fisherB:{rows:["....HHHHHHH.....","...HHHHHHHHH....","..GGGGGGGGGGG...","..gGgGgGgGgGg...","..HSSSSSSSSSH...","..SSSWESSWESS...","..SSSSSSSSSSs...","..SSSSSsSSSSS...","...SHHHHHHHS....","....SHHHHHS.....","...ttSSSSStt....",".SSTTTTTTTTTSS..","SSSTTTTTTTTTSSS.","SSSTTTTTTTTTSSS.","SS.TTTTTTTTT.SS.","SS.bbbbbbbbb.SS.","...BBBBBBBYBB...","...BBBBBBBBBB...","...BBBB..BBBB...","...SSS....SSS...","...SSS....SSS...","...SSS....SSS...","..SSSS....SSSS..","..ssss....ssss.."],
+fisherB:{rows:["....HHHHHHH.....","...HHHHHHHHH....","..GGGGGGGGGGG...","..gGgGgGgGgGg...","..HSSSSSSSSSH...","..SSSWESSWESS...","..SSSSSSSSSSs...","..SSSSSsSSSSS...","...SSSSSSSSS....","....SSSssSS.....","...ttSSSSStt....",".SSTTTTTTTTTSS..","SSSTTTTTTTTTSSS.","SSSTTTTTTTTTSSS.","SS.TTTTTTTTT.SS.","SS.bbbbbbbbb.SS.","...BBBBBBBYBB...","...BBBBBBBBBB...","...BBBB..BBBB...","...SSS....SSS...","...SSS....SSS...","...SSS....SSS...","..SSSS....SSSS..","..ssss....ssss.."],
  walk:[18,["...BBBBBBBBBB...","..SSS......SSS..",".SSS........SSS.",".SSS........SSS.","SSSS.......SSSS.","ssss.......ssss."]]},
 voyagerB:{rows:["....HHHHHHHF....","...HHHHHHHHFF...","..HHHHHHHHHHH...","..HHSSSSSSSHH...","..HSSWESSWESH...","..HSSSSSSSSSH...","..HSSSSsSSSSH...","..HHSSSMMSSHH...","..HH.SSSSS.HH...","..HH.CYCYC.HH...","..H.TTTTTTT.H...",".SSTTTTTTTTTSS..",".SS.TTTTTTT.SS..",".SS.SSSSSSS.SS..","..H.SSSSSSS.H...","..H.YYYYYYY.H...","..FYYYYYYYYY....","...YYyYYYyYYY...","...YYYYYYYYYY...","....SSS..SSS....","....SSS..SSS....","....SSS..SSS....","...SSSS..SSSS...","...ssss..ssss..."],
  walk:[19,["...SSS....SSS...","..SSS......SSS..","..SSS......SSS..",".SSSS......SSSS.",".ssss......ssss."]]},
-fisherS:{rows:[".....HHHHHH.....","....GGGGGGGG....","....gGgGgGgg....","....HSSSSSSH....","....SWESSWES....","....SSSSsSSS....","....SHHHHHHS....",".....SHHHHS.....","...SSTTTTTTSS...","..SS.TTTTTT.SS..","..SS.TTTTTT.SS..",".....bbbbbb.....",".....BBBBYB.....",".....BB..BB.....",".....SS..SS.....","....sss..sss...."],
+fisherS:{rows:[".....HHHHHH.....","....GGGGGGGG....","....gGgGgGgg....","....HSSSSSSH....","....SWESSWES....","....SSSSsSSS....","....SSSSSSSS....",".....SSssSS.....","...SSTTTTTTSS...","..SS.TTTTTT.SS..","..SS.TTTTTT.SS..",".....bbbbbb.....",".....BBBBYB.....",".....BB..BB.....",".....SS..SS.....","....sss..sss...."],
  walk:[13,["....BB....BB....","....SS....SS....","...sss....sss..."]]},
 voyagerS:{rows:[".....HHHHHHF....","....HHHHHHHFF...","....HSSSSSSH....","....HWESSWEH....","....HSSSsSSH....","....HHSMMSHH....","....H.CYCYCH....","...STTTTTTTTS...","...S.TTTTTT.S...","....HSSSSSSH....","....YYYYYYYY....","....YyYYYyYY....",".....YYYYYY.....",".....SS..SS.....",".....SS..SS.....","....sss..sss...."],
  walk:[13,["....SS....SS....","....SS....SS....","...sss....sss..."]]},
@@ -1487,7 +1487,7 @@ function drawHUD(){
 }
 function lvButtons(){const n=LEVELS.length,gap=n>6?4:8,w=Math.min(40,Math.floor((W-12-(n-1)*gap)/n)),h=16,tot=n*w+(n-1)*gap,y=192;return LEVELS.map((l,i)=>({x:Math.round(W/2-tot/2+i*(w+gap)),y,w,h}));}
 function titleCards(){const w=74,h=92,gap=16,y=Math.round(H*0.32);return[{x:Math.round(W/2-w-gap/2),y,w,h},{x:Math.round(W/2+gap/2),y,w,h}];}
-const BUILD='V37 DEC 5';
+const BUILD='V38 DEC 6';
 function drawTitle(){
   cam=0;areaBg=LV.theme;drawBG(0);const mg=LV.theme==='mangrove';for(const c of PALMS.slice(0,3))ctx.drawImage(mg?IMG.mangrove:IMG.palm,c*T-(mg?22:14),GROUND-(mg?78:62));
   const TS=(TILESETS[LV.theme]||TILESETS.beach)();for(let c=0;c<=Math.ceil(W/T);c++){ctx.drawImage(TS.top,c*T,GROUND);ctx.drawImage(TS.body,c*T,GROUND+16);}
