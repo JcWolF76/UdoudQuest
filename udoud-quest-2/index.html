@@ -206,8 +206,8 @@ function buildLevel(){
   const O=(c,r)=>beads.push({x:c*T+T/2,y:r*T+T/2,got:false,ph:c*0.7});
   // a coconut lying on the sand: it stays where it is until the hero picks it up
   const C=c=>items.push({type:'coco',x:c*T+T/2,y:10*T,vx:0,vy:0,w:30,h:34,emerge:1,baseY:10*T,dir:1,onGround:true,still:true});
-  // a little Rock Island: you stand on its green top; its narrow undercut stem blocks you too
-  const I=(a,b,top)=>{for(let c=a;c<=b;c++)grid[top][c]=9;const m=Math.round((a+b)/2);for(let r=top+1;r<10;r++)grid[r][m]=9;decos.push({type:'outcrop',c:(a+b+1)/2,a,b,top});};
+  // a rough limestone rock sitting on the sand; you can stand on its top
+  const I=(a,b,top)=>{for(let c=a;c<=b;c++)for(let r=top;r<10;r++)grid[r][c]=9;decos.push({type:'outcrop',c:(a+b+1)/2,a,b,top});};
   const E=(type,c)=>enemies.push({type,c});
   const D=(type,c,o)=>decos.push(Object.assign({type,c},o||{}));
   // 1. the beach
@@ -410,26 +410,38 @@ function island(x,base,w,h,top,side,shade){
   ctx.bezierCurveTo(x+w*0.3,base-h*0.38,x-w*0.3,base-h*0.4,x-w*0.5,base-h*0.5);ctx.fill();
   ctx.fillStyle=shade;ctx.beginPath();ctx.ellipse(x-w*0.12,base-h*0.78,w*0.18,h*0.12,-0.3,0,Math.PI*2);ctx.fill();
 }
-// a Rock Island standing on the beach, in the same mushroom shape as the islands out at sea
+// a rough, irregular lump of weathered limestone on the beach, with plants growing on top
 function drawOutcrop(d){
-  const x=d.c*T,w=(d.b-d.a+1)*T,top=d.top*T,base=10*T,neck=T*(0.42+0.05*(10-d.top)),capB=top+T*1.25;
-  ctx.fillStyle='rgba(120,80,40,.25)';ctx.beginPath();ctx.ellipse(x,base+3,neck*1.8,6,0,0,Math.PI*2);ctx.fill();
-  const g=ctx.createLinearGradient(x-w/2,0,x+w/2,0);g.addColorStop(0,'#b9c1b2');g.addColorStop(0.55,'#a2ab9c');g.addColorStop(1,'#7f8a7c');ctx.fillStyle=g;
-  ctx.beginPath();ctx.moveTo(x-neck*1.7,base+2);
-  ctx.bezierCurveTo(x-neck*0.95,base-T*0.3,x-neck,capB+T*0.2,x-w*0.42,capB);
-  ctx.bezierCurveTo(x-w*0.6,capB-T*0.3,x-w*0.58,top+8,x-w*0.46,top+6);
-  ctx.lineTo(x+w*0.46,top+6);
-  ctx.bezierCurveTo(x+w*0.58,top+8,x+w*0.6,capB-T*0.3,x+w*0.42,capB);
-  ctx.bezierCurveTo(x+neck,capB+T*0.2,x+neck*0.95,base-T*0.3,x+neck*1.7,base+2);ctx.closePath();ctx.fill();
-  // the dark undercut beneath the cap
-  ctx.fillStyle='rgba(60,70,60,.28)';ctx.beginPath();ctx.moveTo(x-w*0.42,capB);ctx.quadraticCurveTo(x,capB+T*0.32,x+w*0.42,capB);ctx.quadraticCurveTo(x,capB+T*0.12,x-w*0.42,capB);ctx.fill();
-  ctx.strokeStyle='rgba(80,90,80,.35)';ctx.lineWidth=2;ctx.lineCap='round';
-  for(const [a,b,c2] of [[-0.3,0.35,0.55],[0.2,0.3,0.5],[-0.05,0.6,0.8]]){ctx.beginPath();ctx.moveTo(x+w*a,top+T*b);ctx.lineTo(x+w*a+6,top+T*c2);ctx.stroke();}
-  // green jungle top, rounded like the islands at sea
-  const gg=ctx.createLinearGradient(0,top-14,0,top+20);gg.addColorStop(0,'#5fb35a');gg.addColorStop(1,'#33803f');ctx.fillStyle=gg;
-  ctx.beginPath();ctx.moveTo(x-w*0.52,top+12);ctx.bezierCurveTo(x-w*0.52,top-12,x+w*0.52,top-12,x+w*0.52,top+12);
-  ctx.bezierCurveTo(x+w*0.3,top+20,x-w*0.3,top+20,x-w*0.52,top+12);ctx.fill();
-  ctx.fillStyle='rgba(255,255,255,.16)';ctx.beginPath();ctx.ellipse(x-w*0.15,top-1,w*0.2,5,-0.15,0,Math.PI*2);ctx.fill();
+  if(!d.pts){let sd=d.a*977+d.top*131;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
+    const x0=d.a*T,x1=(d.b+1)*T,top=d.top*T,base=10*T+4,pts=[];
+    // left side: climbs from a wide foot, bulging and notched
+    const n=6;for(let i=0;i<=n;i++){const f=i/n,y=base-(base-top-10)*f;pts.push([x0-14+f*12+(rn()-0.5)*14+Math.sin(f*7)*5,y]);}
+    // top: uneven but walkable, with small knobs
+    pts.push([x0+6,top+2]);for(let i=1;i<7;i++){const f=i/7;pts.push([x0+6+(x1-x0-12)*f,top+(rn()-0.5)*6-(i%3===1?3:0)]);}pts.push([x1-6,top+3]);
+    for(let i=n;i>=0;i--){const f=i/n,y=base-(base-top-10)*f;pts.push([x1+14-f*12+(rn()-0.5)*14+Math.cos(f*6)*5,y]);}
+    const cracks=[],pits=[],faces=[],tufts=[];
+    for(let i=0;i<5;i++){const cx=x0+8+rn()*(x1-x0-16),cy=top+14+rn()*(base-top-30);cracks.push([cx,cy,(rn()-0.5)*14,10+rn()*18,(rn()-0.5)*10]);}
+    for(let i=0;i<9;i++)pits.push([x0+6+rn()*(x1-x0-12),top+10+rn()*(base-top-24),1.5+rn()*2.5]);
+    for(let i=0;i<3;i++){const fx=x0+10+rn()*(x1-x0-30),fy=top+12+rn()*(base-top-40);faces.push([fx,fy,14+rn()*14,10+rn()*12]);}
+    for(let i=0;i<4;i++)tufts.push([x0+8+rn()*(x1-x0-16),top+2,5+rn()*6,rn()]);
+    Object.assign(d,{pts,cracks,pits,faces,tufts,x0,x1,topY:top,base});}
+  const {pts,x0,x1,topY,base}=d;
+  ctx.fillStyle='rgba(120,80,40,.25)';ctx.beginPath();ctx.ellipse((x0+x1)/2,base,(x1-x0)/2+18,7,0,0,Math.PI*2);ctx.fill();
+  const g=ctx.createLinearGradient(x0-14,topY,x1+14,base);g.addColorStop(0,'#cdd2c4');g.addColorStop(0.5,'#a9b0a1');g.addColorStop(1,'#7c8475');
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
+  for(let i=1;i<pts.length;i++){const p=pts[i],q=pts[i-1];ctx.quadraticCurveTo(q[0],q[1],(p[0]+q[0])/2,(p[1]+q[1])/2);}ctx.lineTo(pts[pts.length-1][0],pts[pts.length-1][1]);ctx.closePath();ctx.fill();
+  ctx.save();ctx.clip();
+  // lighter weathered faces and darker shadowed hollows
+  for(const [fx,fy,fw,fh] of d.faces){ctx.fillStyle='rgba(255,255,255,.16)';ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(fx+fw,fy-3);ctx.lineTo(fx+fw*0.8,fy+fh);ctx.lineTo(fx-2,fy+fh*0.7);ctx.closePath();ctx.fill();}
+  ctx.fillStyle='rgba(50,60,50,.22)';ctx.beginPath();ctx.moveTo(x1-6,topY+8);ctx.lineTo(x1+20,topY+8);ctx.lineTo(x1+20,base);ctx.lineTo(x1-14,base);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(60,50,40,.18)';ctx.fillRect(x0-20,base-14,x1-x0+40,14);
+  ctx.strokeStyle='rgba(60,68,58,.5)';ctx.lineWidth=1.6;ctx.lineCap='round';ctx.lineJoin='round';
+  for(const [cx,cy,dx,len,k] of d.cracks){ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+dx*0.4+k*0.3,cy+len*0.5);ctx.lineTo(cx+dx,cy+len);ctx.stroke();}
+  ctx.fillStyle='rgba(60,68,58,.45)';for(const [px,py,r] of d.pits){ctx.beginPath();ctx.ellipse(px,py,r,r*0.7,0,0,Math.PI*2);ctx.fill();}
+  ctx.restore();
+  // moss and small plants growing on the top
+  for(const [tx,ty,r,k] of d.tufts){ctx.fillStyle=k>0.5?'#4f9e4c':'#3d8a43';ctx.beginPath();ctx.ellipse(tx,ty+1,r*1.4,r*0.55,0,Math.PI,0);ctx.fill();
+    ctx.strokeStyle='#3f8f45';ctx.lineWidth=2;for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(tx+i*3,ty);ctx.quadraticCurveTo(tx+i*5,ty-r*0.9,tx+i*7,ty-r*1.3);ctx.stroke();}}
 }
 function cloud(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);
   ctx.fillStyle='rgba(190,225,240,.9)';for(const [cx,cy,r] of [[-40,8,24],[-8,0,34],[30,6,26],[58,12,16]]){ctx.beginPath();ctx.arc(cx,cy+6,r,0,Math.PI*2);ctx.fill();}
