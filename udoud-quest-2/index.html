@@ -21,14 +21,20 @@ html,body{margin:0;height:100%;background:#06202e;overflow:hidden;touch-action:n
 #tb button{width:42px;height:42px;border-radius:13px;border:1.5px solid rgba(255,255,255,.4);background:rgba(6,32,46,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;touch-action:manipulation}
 #tb button:focus-visible{outline:2px solid #ffd23f}
 #tb svg{width:20px;height:20px;fill:currentColor}
-.ctl{position:absolute;z-index:4;display:none;touch-action:none}
-#pad{border-radius:50%;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.22),rgba(255,255,255,.08) 70%);border:2px solid rgba(255,255,255,.35)}
-#pad svg{width:100%;height:100%;display:block}
-.round{border-radius:50%;display:none;align-items:center;justify-content:center;flex-direction:column;font:800 26px "Baloo 2",system-ui,sans-serif;color:#fff;border:2px solid rgba(255,255,255,.55);box-shadow:0 6px 0 rgba(0,0,0,.25)}
-.round span{font-size:11px;letter-spacing:1px;opacity:.85;line-height:1}
-#bA{background:radial-gradient(circle at 40% 35%,#ffe27a,#f2b51f 70%);color:#5a3a00}
-#bB{background:radial-gradient(circle at 40% 35%,#6fe0d0,#1c9e8f 70%)}
-.round.on{filter:brightness(1.2);transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.ctl{position:absolute;z-index:4;display:none;touch-action:none;box-sizing:border-box}
+/* same pad and buttons as the classic game */
+#pad{background:transparent}
+#pad .arm{position:absolute;box-sizing:border-box;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.38);display:flex;align-items:center;justify-content:center}
+#pad .u{left:33%;top:0;width:34%;height:35%;border-radius:12px 12px 0 0;border-bottom:0}
+#pad .d{left:33%;bottom:0;width:34%;height:35%;border-radius:0 0 12px 12px;border-top:0}
+#pad .l{top:33%;left:0;width:35%;height:34%;border-radius:12px 0 0 12px;border-right:0}
+#pad .r{top:33%;right:0;width:35%;height:34%;border-radius:0 12px 12px 0;border-left:0}
+#pad .hub{position:absolute;left:34.5%;top:34.5%;width:31%;height:31%;background:rgba(255,255,255,.14)}
+#pad .arm.on{background:rgba(255,212,0,.5)}
+#pad svg{width:46%;height:46%;fill:#fff}
+.round{border-radius:50%;align-items:center;justify-content:center;background:#c8102e;border:3px solid #6e0716;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),0 2px 0 #000;font:800 22px "Baloo 2",system-ui,sans-serif;color:#fff}
+.round.on{background:#ff3b50;box-shadow:inset 0 2px 0 rgba(0,0,0,.25)}
+.round::after{content:attr(data-l);position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font:800 12px "Baloo 2",system-ui,sans-serif;letter-spacing:1px;color:#9fb6c2;white-space:nowrap}
 </style>
 <body>
 <canvas id="cv"></canvas>
@@ -39,9 +45,9 @@ html,body{margin:0;height:100%;background:#06202e;overflow:hidden;touch-action:n
   <button id="bSnd" aria-label="Sound on or off"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5v8.1A2.6 2.6 0 1 0 7.6 13V6l5.4-1.4v4.3A2.6 2.6 0 1 0 14.6 11V1z"/></svg></button>
   <button id="bFull" aria-label="Full screen" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h5v2H3v3H1zm9 0h5v5h-2V3h-3zM1 10h2v3h3v2H1zm12 0h2v5h-5v-2h3z"/></svg></button>
 </div>
-<div id="pad" class="ctl"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="rgba(255,255,255,.85)"><path d="M50 9 61 25H39z"/><path d="M50 91 61 75H39z"/><path d="M9 50 25 39v22z"/><path d="M91 50 75 39v22z"/></g></svg></div>
-<div id="bB" class="ctl round">B<span>RUN</span></div>
-<div id="bA" class="ctl round">A<span>JUMP</span></div>
+<div id="pad" class="ctl"><span id="pU" class="arm u"><svg viewBox="0 0 10 10"><path d="M1 7 5 2l4 5z"/></svg></span><span id="pL" class="arm l"><svg viewBox="0 0 10 10"><path d="M7 1 2 5l5 4z"/></svg></span><span id="pR" class="arm r"><svg viewBox="0 0 10 10"><path d="M3 1l5 4-5 4z"/></svg></span><span id="pD" class="arm d"><svg viewBox="0 0 10 10"><path d="M1 3l4 5 4-5z"/></svg></span><i class="hub"></i></div>
+<div id="bB" class="ctl round" data-l="RUN">B</div>
+<div id="bA" class="ctl round" data-l="JUMP">A</div>
 <script>
 'use strict';
 /* ============================================================
@@ -62,20 +68,26 @@ let dpr=1,cssW=0,cssH=0,scale=1,viewW=0,touchUI=matchMedia('(pointer:coarse)').m
 function safe(){const s=getComputedStyle(probe);return{t:parseFloat(s.paddingTop)||0,r:parseFloat(s.paddingRight)||0,b:parseFloat(s.paddingBottom)||0,l:parseFloat(s.paddingLeft)||0};}
 function layout(){
   const vw=innerWidth,vh=innerHeight;sa=safe();portrait=vh>vw*1.05;dpr=Math.min(window.devicePixelRatio||1,2);
-  cssW=vw;cssH=(portrait&&touchUI)?Math.round(Math.min(vh*0.56,vw*0.95)):vh;
-  cv.style.width=cssW+'px';cv.style.height=cssH+'px';cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);
+  let left=0,S=0,A=0,panel=0;
+  if(touchUI&&!portrait){S=Math.round(Math.min(vh*0.4,160));A=Math.round(Math.min(vh*0.17,70));
+    panel=Math.max(S,2*A+12)+14+Math.max(sa.l,sa.r)*0.5;cssW=Math.max(320,vw-2*panel);left=Math.round((vw-cssW)/2);cssH=vh;}
+  else{cssW=vw;cssH=(portrait&&touchUI)?Math.round(Math.min(vh*0.56,vw*0.95)):vh;}
+  cv.style.left=left+'px';cv.style.width=cssW+'px';cv.style.height=cssH+'px';cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);
   scale=cssH/VH;viewW=cssW/scale;
   for(const e of [elPad,elA,elB])e.style.display=touchUI?(e===elPad?'block':'flex'):'none';
+  elTb.style.flexDirection='';
   if(touchUI){
-    let S,A,px,py,ax,ay;
-    if(portrait){const top=cssH+62,free=vh-top-sa.b;S=Math.round(Math.min(vw*0.42,free*0.78,200));A=Math.round(Math.min(vw*0.2,free*0.42,90));
-      px=sa.l+22;py=top+(free-S)/2;ax=vw-sa.r-22-A;ay=top+(free-A)/2-A*0.35;}
-    else{S=Math.round(Math.min(vh*0.38,180));A=Math.round(Math.min(vh*0.21,92));px=sa.l+20;py=vh-S-Math.max(sa.b,14)-6;ax=vw-sa.r-20-A;ay=vh-A-Math.max(sa.b,14)-A*0.45;}
+    let px,py,ax,ay,bx,by;
+    if(portrait){const top=cssH,free=vh-top-sa.b,mid=top+free*0.55;S=Math.round(Math.min(vw*0.46,free*0.8,240));A=Math.round(Math.min(vw*0.2,90));
+      px=sa.l+14;py=mid-S/2;ax=vw-sa.r-14-A;bx=ax-A*1.22;ay=by=mid-A*0.6;
+      Object.assign(elTb.style,{right:(sa.r+12)+'px',top:(cssH+10)+'px'});}
+    else{const sl=sa.l*0.5,sr=sa.r*0.5;px=sl+8;py=vh-sa.b-12-S;ax=vw-sr-8-A;bx=ax-A-12;ay=by=vh-sa.b-26-A;
+      const n=[...elTb.children].filter(e=>!e.hidden).length,side=left-sr-12,col=n*42+(n-1)*8>side&&sa.t+10+n*50<ay-8;
+      Object.assign(elTb.style,{right:(sr+12)+'px',top:(sa.t+10)+'px',flexDirection:col?'column':''});}
     Object.assign(elPad.style,{left:px+'px',top:py+'px',width:S+'px',height:S+'px'});
     Object.assign(elA.style,{left:ax+'px',top:ay+'px',width:A+'px',height:A+'px'});
-    Object.assign(elB.style,{left:(ax-A*1.12)+'px',top:(ay+A*0.42)+'px',width:A+'px',height:A+'px'});
+    Object.assign(elB.style,{left:bx+'px',top:by+'px',width:A+'px',height:A+'px'});
   }
-  if(portrait&&touchUI)Object.assign(elTb.style,{right:(sa.r+12)+'px',top:(cssH+10)+'px'});
   else Object.assign(elTb.style,{right:(sa.r+12)+'px',top:(sa.t+10)+'px'});
 }
 addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,200));
@@ -144,10 +156,11 @@ function readInput(){
 // touch D-pad
 let padId=null,touchTap=false;
 function padSet(e){const r=elPad.getBoundingClientRect(),dx=(e.clientX-r.left)/r.width*2-1,dy=(e.clientY-r.top)/r.height*2-1;
-  touch.left=dx<-0.3;touch.right=dx>0.3;touch.down=dy>0.55&&Math.abs(dx)<0.75;touch.up=dy<-0.55&&Math.abs(dx)<0.75;}
+  touch.left=dx<-0.3;touch.right=dx>0.3;touch.down=dy>0.55&&Math.abs(dx)<0.75;touch.up=dy<-0.55&&Math.abs(dx)<0.75;padLit();}
+function padLit(){for(const[id,k]of[['pU','up'],['pD','down'],['pL','left'],['pR','right']])document.getElementById(id).classList.toggle('on',touch[k]);}
 elPad.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();padId=e.pointerId;try{elPad.setPointerCapture(e.pointerId);}catch(_){}padSet(e);});
 elPad.addEventListener('pointermove',e=>{if(e.pointerId===padId)padSet(e);});
-const padEnd=e=>{if(e.pointerId===padId){padId=null;touch.left=touch.right=touch.up=touch.down=false;}};
+const padEnd=e=>{if(e.pointerId===padId){padId=null;touch.left=touch.right=touch.up=touch.down=false;padLit();}};
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>elPad.addEventListener(n,padEnd));
 for(const [el,k] of [[elA,'a'],[elB,'b']]){
   el.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();touch[k]=true;if(k==='a')touchTap=true;el.classList.add('on');try{el.setPointerCapture(e.pointerId);}catch(_){}});
