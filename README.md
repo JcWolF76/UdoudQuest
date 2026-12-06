@@ -25,7 +25,7 @@ Choose the Fisherman or the Voyager and run, jump, swim and dive through ten lev
 - **3-3 Boat to Ngemelis:** drive a skiff across the open sea, jumping rocks and waves, then land on Ngemelis as the sun sets and gather three pieces of driftwood to light your campfire for the night.
 - **4-1 The Voyage North:** sail a kaeb, the Palauan sailing canoe, from Melekeok up the east coast of Babeldaob past Ngiwal, Ngaraard and Ngarchelong, across the Tmecherur and Ochimer reefs, and through the Ulach pass into Kayangel lagoon. Gusts and calms change your speed, and a FOOD bar runs down as you sail, so stop where seabirds are diving to fish with a handline wound on a bamboo spool: hold down to let the line out, tap A to jig, and hold up to wind in the catch. Each fish refills FOOD, and the catch is shared when you land at the Kayangel pier.
 
-Gather udoud, Palau's traditional bead money. Each world hides one toluk, a hawksbill-shell tray treasured as a women's valuable, in an invisible block, and secret areas: the Chandelier Cave, a hidden beach that slopes into the reef, the Milky Way lagoon and Ngardmau Waterfall.
+Gather udoud, Palau's traditional bead money. Each world hides one toluk, a hawksbill-shell tray treasured as a women's valuable, in an invisible block or, at sea and on the beaches, a hidden spot in the air, and secret areas: the Chandelier Cave, a hidden beach that slopes into the reef, the Milky Way lagoon and Ngardmau Waterfall.
 
 ## Storyboard legends
 
