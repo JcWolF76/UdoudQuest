@@ -204,29 +204,30 @@ function buildLevel(){
   const P=(a,b,r)=>{for(let c=a;c<=b;c++)grid[r][c]=3;};
   const K=(c,r,t)=>{grid[r][c]={B:5,P:6,b:7}[t];blocks.set(r*COLS+c,{bump:0});};
   const O=(c,r)=>beads.push({x:c*T+T/2,y:r*T+T/2,got:false,ph:c*0.7});
+  // a coconut lying on the sand: it stays where it is until the hero picks it up
+  const C=c=>items.push({type:'coco',x:c*T+T/2,y:10*T,vx:0,vy:0,w:30,h:34,emerge:1,baseY:10*T,dir:1,onGround:true,still:true});
   const E=(type,c)=>enemies.push({type,c});
   const D=(type,c,o)=>decos.push(Object.assign({type,c},o||{}));
   // 1. the beach
   G(0,28);G(23,28,9);D('palm',1.6,{lean:-0.25});D('palm',6.5,{lean:0.2});D('bush',4);D('bush',21);
-  K(10,7,'B');K(11,7,'b');K(12,7,'P');K(13,7,'b');K(14,7,'B');K(12,3,'B');
+  O(10,7);O(14,7);C(12);
   O(16,6);O(17,5);O(18,5);O(19,6);E('crab',18);E('crab',26);
   // 2. planks over the shallows
   G(32,50);D('palm',33.5,{lean:0.15});D('bush',49);P(35,38,7);P(40,43,4);for(let c=40;c<=43;c++)O(c,3);
   for(let c=29;c<=31;c++)O(c,7);
-  E('hermit',44);E('crab',48);K(47,7,'B');
+  E('hermit',44);E('crab',48);O(47,7);
   // 3. limestone outcrop
   G(53,62);R(57,6);R(58,6);O(57,5);O(58,5);E('crab',55);E('crab',61);D('bush',54);
   O(63,6);O(64,5);O(65,6);
-  // 4. coral bricks and the high ledge (checkpoint here)
+  // 4. the open beach (checkpoint here): an arc of beads and a coconut on the sand
   G(66,90);D('post',CHECK_C+0.5);
-  K(70,7,'b');K(71,7,'B');K(72,7,'b');K(73,7,'P');K(74,7,'b');K(75,7,'B');K(76,7,'b');
-  L(71,75,3);for(let c=71;c<=75;c++)O(c,2);
+  O(70,7);O(71,6);O(72,5);O(73,5);O(74,5);O(75,6);O(76,7);C(78);
   E('hermit',80);E('crab',84);E('crab',87);D('palm',82,{lean:-0.15});D('bush',89);
   // 5. dunes and the long hop
-  G(94,107);G(100,104,9);K(97,6,'B');E('crab',98);E('crab',103);D('palm',95.5,{lean:0.2});
+  G(94,107);G(100,104,9);O(97,6);E('crab',98);E('crab',103);D('palm',95.5,{lean:0.2});
   P(109,111,8);for(let c=109;c<=111;c++)O(c,6);
   // 6. stairway to the bai
-  G(113,COLS-1);K(116,7,'B');K(117,7,'b');K(118,7,'B');E('crab',115);E('hermit',120);
+  G(113,COLS-1);O(116,7);O(117,7);O(118,7);E('crab',115);E('hermit',120);
   for(let i=0;i<6;i++)R(124+i,9-i);
   D("palm",144.5,{lean:-0.2});
   enemies=enemies.map(e=>makeEnemy(e.type,e.c));
@@ -365,7 +366,7 @@ function updateEnemies(dt){
 function updateItems(dt){
   for(const it of items){
     if(it.emerge<1){it.emerge=Math.min(1,it.emerge+dt/0.55);it.y=it.baseY+T*(1-it.emerge);if(it.emerge>=1){it.y=it.baseY;it.vx=it.dir*130;}continue;}
-    it.vy=Math.min(it.vy+2200*dt,900);const res=moveBody(it,dt);if(res.wall){it.dir=-res.wall;}it.vx=it.dir*130;
+    it.vy=Math.min(it.vy+2200*dt,900);const res=moveBody(it,dt);if(res.wall){it.dir=-res.wall;}it.vx=it.still?0:it.dir*130;
     if(it.y-it.h>SURF)it.gone=true;
     if(state==='play'&&overlap(P,it)){it.gone=true;if(!P.strong){P.strong=true;SFX.power();addScore(1000,it.x,it.y-40);}else{SFX.power();addScore(1000,it.x,it.y-40);}
       for(let i=0;i<10;i++){const a=i/10*Math.PI*2;parts.push({k:'spark',x:P.x,y:P.y-25,vx:Math.cos(a)*180,vy:Math.sin(a)*180,life:0.5,max:0.5});}}
