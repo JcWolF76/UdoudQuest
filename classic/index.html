@@ -1051,7 +1051,7 @@ function updateEnemies(){
     else if(e.type==='gjelly'){e.x=e.bx+Math.sin(e.t*0.012+e.ph)*20;e.y=e.by+Math.sin(e.t*0.035+e.ph)*8;}
     else if(e.type==='anem'){}
     else if(e.mode==='sea'){if(e.scare>0)e.scare--;
-      if(e.free){e.x+=e.dir*(e.type==='croc'?2.6:1.4);e.y-=e.type==='croc'?0:0.35;if(e.y<-30||e.x<cam-60||e.x>cam+W+60)e.gone=true;}
+      if(e.free){e.x+=e.dir*(e.type==='croc'?2.6:1.4);if(e.type!=='croc'){e.y-=0.35;if(areaWater!=null&&e.y<areaWater+6)e.y=areaWater+6;}if(e.y<-30||e.x<cam-60||e.x>cam+W+60)e.gone=true;}
       else if(e.lunge>0){}
       else if(e.hunter&&P.leaf<=0&&!P.dead){const dx=(P.x+P.w/2)-(e.x+e.w/2),dy=(P.y+P.h/2)-(e.y+e.h/2);if(Math.abs(dx)>6)e.dir=dx>0?1:-1;
         if(!solidAt(e.x+(e.dir>0?e.w+1:-1),e.y+e.h/2))e.x+=e.dir*0.7;e.by+=Math.abs(dy)>3?Math.sign(dy)*0.35:0;
@@ -1608,7 +1608,7 @@ function drawHUD(){
 }
 function lvButtons(){const n=LEVELS.length,gap=n>6?4:8,w=Math.min(40,Math.floor((W-12-(n-1)*gap)/n)),h=16,tot=n*w+(n-1)*gap,y=192;return LEVELS.map((l,i)=>({x:Math.round(W/2-tot/2+i*(w+gap)),y,w,h}));}
 function titleCards(){const w=74,h=92,gap=16,y=Math.round(H*0.32);return[{x:Math.round(W/2-w-gap/2),y,w,h},{x:Math.round(W/2+gap/2),y,w,h}];}
-const BUILD='V40 DEC 6';
+const BUILD='V41 DEC 7';
 function drawTitle(){
   cam=0;areaBg=LV.theme;drawBG(0);const mg=LV.theme==='mangrove';for(const c of PALMS.slice(0,3))ctx.drawImage(mg?IMG.mangrove:IMG.palm,c*T-(mg?22:14),GROUND-(mg?78:62));
   const TS=(TILESETS[LV.theme]||TILESETS.beach)();for(let c=0;c<=Math.ceil(W/T);c++){ctx.drawImage(TS.top,c*T,GROUND);ctx.drawImage(TS.body,c*T,GROUND+16);}
