@@ -463,20 +463,20 @@ function buildLevel6(){
   const fill=(a,b,top)=>{for(let c=a;c<=b;c++)for(let r=top;r<ROWS;r++)set(c,r,'#');};
   const pillar=(c,top)=>{for(let r=top;r<=12;r++)set(c,r,'L');};
   fill(0,7,4);fill(8,185,13);
-  row(14,12,'QQ');row(20,8,'?');pillar(26,9);pillar(27,10);
-  row(36,12,'QQQ');row(44,7,'B?B');pillar(52,8);pillar(53,8);
-  for(let r=7;r<=10;r++){set(64,r,'L');set(72,r,'L');}row(65,7,'LLLLLLL');row(67,12,'QQ');
-  row(82,11,'QQ');row(82,12,'QQ');row(90,8,'??');
-  pillar(100,9);pillar(101,10);row(108,12,'QQQ');row(116,7,'B?B');
-  set(132,9,'T');row(140,12,'QQ');pillar(146,8);pillar(147,9);row(154,8,'?');
-  row(162,12,'QQQ');pillar(170,10);row(176,11,'QQ');row(176,12,'QQ');
+  row(14,12,'QQ');pillar(25,11);pillar(26,9);pillar(27,10);pillar(28,12);
+  row(36,12,'QQQ');pillar(51,11);pillar(52,8);pillar(53,8);pillar(54,10);pillar(55,12);
+  pillar(62,12);pillar(63,10);pillar(64,7);for(let r=7;r<=10;r++)set(72,r,'L');row(65,7,'LLLLLLL');row(67,12,'QQ');
+  row(82,11,'QQ');row(82,12,'QQ');
+  pillar(99,11);pillar(100,9);pillar(101,10);pillar(102,12);row(108,12,'QQQ');
+  set(132,9,'T');row(140,12,'QQ');pillar(145,11);pillar(146,8);pillar(147,9);pillar(148,11);
+  row(162,12,'QQQ');pillar(169,12);pillar(170,10);pillar(171,11);row(176,11,'QQ');row(176,12,'QQ');
   beach(fill,4,COLS);
   return{g,ms:[]};
 }
 const ENEMY_DEFS6=[['fish',13,7],['fish',17,10],['tturtle',22,8],['fish',30,7],['urchin',34,12],['shark',40,6],['bag',46,10],['fish',50,6],['tturtle',58,10],['fish',62,9],
  ['turtle',76,6],['pfish',80,9],['fish',86,7],['gclam',94,12],['tturtle',96,9],['fish',104,7],['shark',112,9],['urchin',114,12],['fish',120,10],['wrasse',126,8],
  ['tturtle',136,7],['fish',142,10],['pfish',150,9],['bag',158,7],['shark',160,9],['fish',166,7],['gclam',168,12],['tturtle',174,7],['turtle',180,9],['wrasse',184,7]];
-const BEAD_DEFS6=[[10,6],[11,7],[12,8],[30,10],[31,10],[32,10],[44,9],[45,9],[46,9],[66,9],[67,9],[68,9],[69,9],[70,9],[66,5],[67,5],[68,5],[88,11],[89,11],[90,11],
+const BEAD_DEFS6=[[20,8],[45,7],[90,8],[91,8],[117,7],[154,8],[10,6],[11,7],[12,8],[30,10],[31,10],[32,10],[44,9],[45,9],[46,9],[66,9],[67,9],[68,9],[69,9],[70,9],[66,5],[67,5],[68,5],[88,11],[89,11],[90,11],
  [104,10],[105,10],[106,10],[122,6],[123,6],[124,6],[130,11],[131,11],[132,11],[150,6],[151,6],[152,6],[164,9],[165,9],[178,8],[179,8],[180,8]];
 /* ---- World 3-1: the jungle river ---- */
 const L7={cols:220,pole:206,pits:[[22,25],[42,51],[72,80],[104,117],[138,141],[146,166]]};
@@ -1427,6 +1427,45 @@ function drawSpots(cx){const S=LV.sail;
     for(let k=0;k<3;k++){const a=frameN*0.05+k*2.09+i,bx=Math.round(x+Math.cos(a)*24),by=Math.round(118+Math.sin(a)*7+k*3),f=(frameN>>3)%2;
       px(ctx,'#f4f4f4',bx-1,by,3,2);px(ctx,'#3a3a3a',bx-4,by-(f?2:0),3,1);px(ctx,'#3a3a3a',bx+2,by-(f?2:0),3,1);px(ctx,'#3a3a3a',bx-2,by-(f?1:0),1,1);px(ctx,'#3a3a3a',bx+2,by-(f?1:0),1,1);}
     if((frameN+i*20)%50<6)for(let k=0;k<3;k++)px(ctx,'#ffffff',x-20+k*14+((frameN>>2)%3),areaWater-1,2,1);});}
+// World 2-3 seabed: limestone and coral drawn as natural shapes, not blocks
+const rh=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v);};
+const floorRock=(c,r)=>{if(c<0||c>=COLS||tiles[12][c]!=='L')return false;for(let k=12;k>=r;k--)if(tiles[k][c]!=='L')return false;return true;};
+function drawReefRocks(c0,c1,cx){let a=-1;
+  for(let c=c0-3;c<=c1+3;c++){const on=floorRock(c,12);if(on&&a<0)a=c;if((!on||c===c1+3)&&a>=0){const b=on?c:c-1;drawMound(a,b,cx);a=-1;}}}
+function drawMound(a,b,cx){const base=13*T,tops=[];for(let k=a;k<=b;k++){let t=12;while(t>0&&tiles[t-1][k]==='L')t--;tops.push(t*T);}
+  const pts=[[a*T-cx-7,base]];pts.push([a*T-cx+1,tops[0]+7]);
+  for(let i=0;i<tops.length;i++)pts.push([(a+i)*T-cx+8+(rh(a+i,1)-0.5)*4,tops[i]+(rh(a+i,2)-0.5)*3]);
+  pts.push([(b+1)*T-cx-1,tops[tops.length-1]+7]);pts.push([(b+1)*T-cx+7,base]);
+  ctx.fillStyle='#6f7a7c';ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
+  for(let i=1;i<pts.length-1;i++){const m=[(pts[i][0]+pts[i+1][0])/2,(pts[i][1]+pts[i+1][1])/2];ctx.quadraticCurveTo(pts[i][0],pts[i][1],m[0],m[1]);}
+  ctx.lineTo(pts[pts.length-1][0],pts[pts.length-1][1]);ctx.closePath();ctx.fill();
+  ctx.save();ctx.clip();const x0=a*T-cx-8,w=(b-a+1)*T+16,top=Math.min(...tops);
+  ctx.fillStyle='rgba(255,255,255,.10)';ctx.fillRect(x0,top,w*0.35,base-top);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(x0+w*0.7,top,w*0.3,base-top);
+  for(let y=top+4;y<base;y+=5)for(let i=0;i<w;i+=7){if(rh(i+a,y)>0.55)px(ctx,'#4f5a5e',x0+i+Math.floor(rh(y,i)*4),y,2,1);if(rh(y+a,i)>0.85)px(ctx,'#8e999a',x0+i,y+2,3,1);}
+  ctx.restore();
+  for(let i=0;i<tops.length;i++){const tx=(a+i)*T-cx+2,ty=tops[i];px(ctx,'#3f7d55',tx+2,ty,10,2);for(let k=0;k<2;k++){const wh=2+Math.floor(rh(k,a+i)*4);px(ctx,'#4f9a62',tx+3+Math.floor(rh(a+i,k)*9),ty-wh,1,wh);}}}
+function drawReefTile(ch,c,r,x,y){if(ch==='L'&&floorRock(c,r))return;const same=(cc,rr)=>rr>=ROWS||(cc>=0&&cc<COLS&&rr>=0&&tiles[rr][cc]===ch);
+  const up=!same(c,r-1),dn=!same(c,r+1),lf=!same(c-1,r),rt=!same(c+1,r);
+  // outline: each open side is ragged; corners where two open sides meet are cut round
+  const j=(k)=>Math.round(rh(c*3+k,r*7+k)*3);const pts=[];
+  pts.push([x+(lf&&up?4:0),y+(up?j(1):0)]);if(up){pts.push([x+5,y+j(2)]);pts.push([x+10,y+j(3)]);}
+  pts.push([x+16-(rt&&up?4:0),y+(up?j(4):0)]);if(rt&&up)pts.push([x+16-j(5),y+4]);
+  if(rt){pts.push([x+16-j(6),y+8]);}pts.push([x+16-(rt?j(7):0),y+16-(rt&&dn?4:0)]);if(rt&&dn)pts.push([x+12,y+16-j(8)]);
+  if(dn){pts.push([x+8,y+16-j(9)]);}pts.push([x+(lf&&dn?4:0),y+16-(dn?j(10):0)]);if(lf&&dn)pts.push([x+j(11),y+12]);
+  if(lf){pts.push([x+j(12),y+8]);}if(lf&&up)pts.push([x+j(13),y+4]);
+  const rock=ch==='L';ctx.fillStyle=rock?'#6f7a7c':'#8a4f6e';ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(const q of pts)ctx.lineTo(q[0],q[1]);ctx.closePath();ctx.fill();
+  if(rock){// weathered limestone: pits and pale faces, weed on top
+    for(let k=0;k<3;k++){const px0=x+2+Math.floor(rh(c+k,r)*11),py0=y+3+Math.floor(rh(r+k,c)*10);px(ctx,'#4f5a5e',px0,py0,2,1);}
+    if(rh(c,r)>0.4)px(ctx,'#8e999a',x+3+Math.floor(rh(r,c)*6),y+5,4,2);
+    if(lf)px(ctx,'#87928f',x+1,y+3,1,9);if(rt)px(ctx,'#4a5457',x+14,y+3,1,10);
+    if(up){px(ctx,'#3f7d55',x+2,y+1,12,2);for(let k=0;k<3;k++){const wx=x+2+Math.floor(rh(c,k)*11),wh=2+Math.floor(rh(k,c)*4);px(ctx,'#4f9a62',wx,y+1-wh,1,wh);}}}
+  else{// coral: knobbly reef with polyps; branching coral and a fan on the top
+    for(let k=0;k<5;k++){const px0=x+2+Math.floor(rh(c+k,r+1)*12),py0=y+2+Math.floor(rh(r+k,c+2)*12);px(ctx,k%2?'#c4789a':'#e39a7a',px0,py0,2,2);}
+    if(up){const f=Math.floor(rh(c,r)*3);
+      if(f===0){ctx.strokeStyle='#f08a6a';ctx.lineWidth=2;for(const[bx,h,l]of[[4,9,-3],[9,12,2],[13,7,2]]){ctx.beginPath();ctx.moveTo(x+bx,y+2);ctx.lineTo(x+bx,y+2-h);ctx.moveTo(x+bx,y+2-h*0.5);ctx.lineTo(x+bx+l,y+2-h*0.8);ctx.stroke();}}
+      else if(f===1){ctx.fillStyle='#d9a14a';ctx.beginPath();ctx.ellipse(x+8,y+2,7,6,0,Math.PI,0);ctx.fill();px(ctx,'#a8742e',x+3,y-1,10,1);px(ctx,'#a8742e',x+4,y-3,8,1);}
+      else{ctx.strokeStyle='#b46ad0';ctx.lineWidth=1;for(let k=-3;k<=3;k++){ctx.beginPath();ctx.moveTo(x+8,y+3);ctx.lineTo(x+8+k*2,y-8+Math.abs(k));ctx.stroke();}}}}
+}
 function drawRock(x,w,top){const m=Math.min(6,w/4),wl=BOAT_FEET+2;
   ctx.fillStyle='#a89e8a';ctx.beginPath();ctx.moveTo(x+1,wl+4);ctx.lineTo(x+m+2,wl-3);ctx.lineTo(x+1,top+8);ctx.quadraticCurveTo(x+2,top+1,x+w/2,top);ctx.quadraticCurveTo(x+w-2,top+1,x+w-1,top+8);ctx.lineTo(x+w-m-2,wl-3);ctx.lineTo(x+w-1,wl+4);ctx.lineTo(x+w-1,H);ctx.lineTo(x+1,H);ctx.closePath();ctx.fill();
   ctx.fillStyle='#7e7462';ctx.fillRect(x+m+2,wl-4,w-2*m-4,3);for(let y=top+10;y<wl-6;y+=7){ctx.fillRect(x+3+((y*5)%7),y,3,1);ctx.fillRect(x+w-8-((y*3)%5),y+3,3,1);}
@@ -1458,9 +1497,11 @@ function drawWorld(){
   const c0=Math.max(0,Math.floor(cx/T)),c1=Math.min(COLS-1,c0+Math.ceil(W/T)+1);const bmap={};for(const b of bumps)bmap[b.c+','+b.r]=-Math.round(Math.sin(b.t/10*Math.PI)*6);
   const mf=[0,0,0,1,2,1][(frameN>>3)%6];const TS=(TILESETS[areaBg]||TILESETS.beach)();
   for(let r=0;r<ROWS;r++)for(let c=c0;c<=c1;c++){const ch=tiles[r][c];if(ch==='.'||ch==='M'||ch==='H'||ch==='T'||(ch==='L'&&areaBg==='boat'))continue;const x=c*T-cx,y=r*T+(bmap[c+','+r]||0);let img;
+    if(areaBg==='ndive'&&(ch==='L'||ch==='Q')){drawReefTile(ch,c,r,x,y);continue;}
     if(ch==='R')img=IMG.rock;else if(ch==='L')img=IMG.lime;else if(ch==='D')img=IMG.dock;else if(ch==='W')img=IMG.wet;else if(ch==='Q')img=IMG.coral;else if(ch==='K')img=IMG.cloud;else if(ch==='O')img=IMG.tunnel;else
     if(ch==='#')img=(r===0||tiles[r-1][c]!=='#')?TS.top:TS.body;else if(ch==='B'||ch==='X')img=TS.brick;else if(ch==='S')img=IMG.stair;else if(ch==='=')img=IMG.used;else img=IMG.moon[mf];
     ctx.drawImage(img,x,y);}
+  if(areaBg==='ndive')drawReefRocks(c0,c1,cx);
   if(areaBg==='boat'){let a=-1;for(let c=c0-2;c<=c1+2;c++){const isL=c>=0&&c<COLS&&tiles[12][c]==='L';if(isL&&a<0)a=c;if((!isL||c===c1+2)&&a>=0){const b=isL?c:c-1;let top=12;for(let k=a;k<=b;k++)for(let r=0;r<13;r++)if(tiles[r][k]==='L'){top=Math.min(top,r);break;}drawRock(a*T-cx,(b-a+1)*T,top*T);a=-1;}}}
   for(const e of enemies)if(e.active&&e.type==='eel'&&!e.flipped&&e.exp>0){const im=IMG.eel[(e.t>>4)%2];ctx.drawImage(im,0,0,14,Math.min(34,e.exp),Math.round(e.x-cx),Math.round(e.top-e.exp),14,Math.min(34,e.exp));}
   for(const q of plats){const x=Math.round(q.x-cx);if(x>-50&&x<W+4)ctx.drawImage(IMG.log,x,Math.round(q.y)-2);}
@@ -1608,7 +1649,7 @@ function drawHUD(){
 }
 function lvButtons(){const n=LEVELS.length,gap=n>6?4:8,w=Math.min(40,Math.floor((W-12-(n-1)*gap)/n)),h=16,tot=n*w+(n-1)*gap,y=192;return LEVELS.map((l,i)=>({x:Math.round(W/2-tot/2+i*(w+gap)),y,w,h}));}
 function titleCards(){const w=74,h=92,gap=16,y=Math.round(H*0.32);return[{x:Math.round(W/2-w-gap/2),y,w,h},{x:Math.round(W/2+gap/2),y,w,h}];}
-const BUILD='V41 DEC 7';
+const BUILD='V42 DEC 7';
 function drawTitle(){
   cam=0;areaBg=LV.theme;drawBG(0);const mg=LV.theme==='mangrove';for(const c of PALMS.slice(0,3))ctx.drawImage(mg?IMG.mangrove:IMG.palm,c*T-(mg?22:14),GROUND-(mg?78:62));
   const TS=(TILESETS[LV.theme]||TILESETS.beach)();for(let c=0;c<=Math.ceil(W/T);c++){ctx.drawImage(TS.top,c*T,GROUND);ctx.drawImage(TS.body,c*T,GROUND+16);}
