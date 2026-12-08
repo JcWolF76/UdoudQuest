@@ -283,7 +283,7 @@ let score=0,beadCount=0,lives=3,time=300,checkpoint=false,stateT=0,bannerT=0,cam
 const P={x:0,y:0,vx:0,vy:0,w:26,h:50,face:1,onGround:false,strong:false,inv:0,coyote:0,jbuf:0,phase:0,sq:1,blink:3,skid:false,prevY:0,alpha:1,sink:false};
 function newGame(){score=0;beadCount=0;lives=3;lvl=0;checkpoint=false;tolukGot=false;startLife(true);}
 function nextWorld(){lvl++;checkpoint=false;tolukGot=false;startLife(true);}
-function startLife(intro){buildLevel();const c=checkpoint?CHECK_C+1.5:3;Object.assign(P,{x:c*T,y:groundTop(Math.floor(c)),vx:0,vy:0,face:1,strong:false,inv:0,sq:1,alpha:1,sink:false,phase:0});
+function startLife(intro){buildLevel();const c=checkpoint?CHECK_C+1.5:3;Object.assign(P,{x:c*T,y:groundTop(Math.floor(c)),vx:0,vy:0,face:1,strong:false,inv:0,sq:1,alpha:1,sink:false,phase:0,swim:false,swimT:0});
   time=300;flagY=0;state=intro?'intro':'play';stateT=0;bannerT=intro?0:2.6;paused=false;camX=clamp(P.x-viewW*0.35,0,COLS*T-viewW);if(!intro)musicStart();}
 function beginPlay(){if(state!=='intro')return;state='play';stateT=0;bannerT=2.6;SFX.select();musicStart();}
 function addScore(n,x,y){score+=n;if(x!==undefined)pops.push({x,y,text:String(n),life:0.9});}
@@ -342,7 +342,17 @@ function updatePlayer(dt){
   if(P.onGround)P.coyote=0.09;else P.coyote-=dt;
   if(P.jbuf>0&&P.coyote>0){P.vy=-(790+Math.min(Math.abs(P.vx),380)*0.24);P.jbuf=0;P.coyote=0;P.onGround=false;SFX.jump();P.sq=1.25;
     for(let i=0;i<4;i++)parts.push({k:'dust',x:P.x+(Math.random()-0.5)*20,y:P.y,vx:(Math.random()-0.5)*80,vy:-30,life:0.4,max:0.4});}
-  const g=(P.vy<0&&input.jump)?1750:3500;P.vy=Math.min(P.vy+g*dt,950);
+  // water: he can swim. Each jump press is a stroke; near the edge a stroke takes him out.
+  // Three seconds without a stroke and he starts to sink; if he still doesn't swim, he goes under.
+  if(P.y>SURF+2){
+    if(!P.swim){P.swim=true;P.swimT=0;P.vy*=0.25;SFX.splash();for(let i=0;i<10;i++)parts.push({k:'drop',x:P.x+(Math.random()-0.5)*30,y:SURF,vx:(Math.random()-0.5)*200,vy:-150-Math.random()*220,life:0.7,max:0.7});}
+    P.swimT+=dt;P.jbuf=0;
+    if(pressed.jump){P.vy=-650;P.swimT=0;SFX.jump();for(let i=0;i<5;i++)parts.push({k:'drop',x:P.x+(Math.random()-0.5)*24,y:SURF,vx:(Math.random()-0.5)*120,vy:-80-Math.random()*120,life:0.45,max:0.45});}
+    if(P.vy<-60)P.vy+=1750*dt;
+    else if(P.swimT>3){P.vy=Math.min(P.vy+400*dt,24);if(Math.random()<dt*6)parts.push({k:'drop',x:P.x+(Math.random()-0.5)*12,y:P.y-P.h,vx:0,vy:-60,life:0.5,max:0.5});}
+    else P.vy+=((SURF+36-P.y)*40-P.vy*7)*dt;
+    const sw=run?190:150;if(Math.abs(P.vx)>sw)P.vx=Math.sign(P.vx)*sw;P.phase+=dt*5;
+  }else{P.swim=false;const g=(P.vy<0&&input.jump)?1750:3500;P.vy=Math.min(P.vy+g*dt,950);}
   const wasGround=P.onGround,vyBefore=P.vy;P.prevY=P.y;
   const res=moveBody(P,dt);
   if(res.ceil){bumpBlock(res.ceil[0],res.ceil[1]);}
@@ -354,7 +364,7 @@ function updatePlayer(dt){
   P.phase+=dt*(4+Math.abs(P.vx)*0.045);P.sq+=(1-P.sq)*Math.min(1,dt*14);
   if(P.inv>0)P.inv-=dt;P.blink-=dt;if(P.blink<-0.12)P.blink=2+Math.random()*3;
   if(P.x<P.w/2)P.x=P.w/2;
-  if(P.y-P.h*0.25>SURF){die(true);return;}
+  if(P.swim&&P.y>SURF+66){die(true);return;}
   if(!checkpoint&&P.x>CHECK_C*T+T/2){checkpoint=true;SFX.select();pops.push({x:CHECK_C*T+T/2,y:6*T,text:'Checkpoint',life:1.4});}
   for(const o of beads)if(!o.got&&Math.abs(o.x-P.x)<P.w/2+12&&o.y>P.y-P.h-12&&o.y<P.y+12){o.got=true;addBead(o.x,o.y);}
   for(const e of enemies){if(!e.active||e.state==='dead'||e.state==='flat'||!overlap(P,e))continue;
@@ -786,7 +796,7 @@ function drawWorld(){
   for(const o of beads)if(!o.got&&o.x>camX-30&&o.x<camX+viewW+30){drawBead(o.x,o.y+Math.sin(clock*2+o.ph)*1.5,9,beadKind(o.x,o.y));if((clock*60+o.x)%150<8){ctx.fillStyle='#fff';ctx.fillRect(o.x-3,o.y-6,3,2);}}
   for(const e of enemies)if(e.active)(e.type==='crab'?drawCrab:drawHermit)(e);
   if(state!=='title'){
-    const pose=state==='dying'?(P.sink?'fall':'die'):state==='flag'?'climb':state==='walkin'?'run':!P.onGround?(P.vy<0?'jump':'fall'):P.skid?'skid':Math.abs(P.vx)>8?'run':'stand';
+    const pose=state==='dying'?(P.sink?'fall':'die'):state==='flag'?'climb':state==='walkin'?'run':P.swim?'run':!P.onGround?(P.vy<0?'jump':'fall'):P.skid?'skid':Math.abs(P.vx)>8?'run':'stand';
     if(!(P.inv>0&&Math.floor(P.inv*14)%2===0)){ctx.globalAlpha=P.alpha;{const tgt=(pose==='stand'||pose==='die')?0:1,dtv=Math.min(0.05,Math.max(0,clock-(P.tc==null?clock:P.tc)));P.tc=clock;P.turn=P.turn==null?tgt:P.turn+(tgt-P.turn)*Math.min(1,dtv*12);}drawHero(hero,P.x,P.y,{face:P.face,pose,phase:P.phase,sq:P.sq,strong:P.strong,blink:P.blink,turn:P.turn});ctx.globalAlpha=1;}}
   // water in front of anything that falls into a gap
   ctx.fillStyle='rgba(14,111,143,.55)';for(let c=c0;c<=c1;c++)if(!grid[ROWS-1][c])ctx.fillRect(c*T-0.5,SURF+3,T+1,VH-SURF);
