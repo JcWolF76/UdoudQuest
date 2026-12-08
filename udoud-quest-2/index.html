@@ -199,12 +199,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&(
 
 /* ---------------- level ---------------- */
 // tiles: 0 air, 1 sand, 2 limestone, 3 plank (one-way), 5 bead block, 6 power block, 7 coral brick, 8 used block
-const COLS=150,POLE_C=132,BAI_C=136,CHECK_C=66;
+const COLS=228,POLE_C=212,BAI_C=215,CHECK_C=104,SHELL_ZONE=[106,149];
 // The twelve worlds. Each legend card retells, briefly, the summary in T. Aoyama (1996),
 // "Annotated Inventory of a Collection of Palauan Legends in the Belau National Museum",
 // Kagoshima Univ. Research Center for the South Pacific, Occasional Papers No. 30, pp. 113-125.
 // built:false means the level is not made yet.
-const BUILD='UQ2 build 4 · B-A slide';
+const BUILD='UQ2 build 5 · new 1-1';
 const WORLDS=[
  {id:'1-1',name:'Medechiibelau & Itungelbai',src:'A17',built:true,legend:'Two gods were friends: Medechiibelau of Airai and Itungelbai of Aimeliik. Medechiibelau asked to herd the school of meas fish his friend tended, then led every fish away to Airai. Itungelbai threw sea shells and other sea animals after him, but they fell into the sea. Since then meas fish come in great numbers off Airai, and the lagoon of Aimeliik is rich in shells.'},
  {id:'1-2',name:'Caves of Oikull',src:'B22',legend:'Beriber and Chemaredong lived in two caves side by side at Oikull in Airai. One made toddy from coconut, the other made fish extract, and each threw away what was left over, thinking he was alone. When at last they found each other, they cut a channel between the caves so they could share.'},
@@ -218,10 +218,11 @@ const WORLDS=[
  {id:'4-1',name:'Melech',src:'B5',legend:'A fisherman of Ngeremelech, spending the night on a floating tree, saw a huge god catching and eating sharks. The god came to his house disguised as a traveller, and when the fisherman pressed a burning punk on him, he leapt out through the gable, the melech, of the house. People still see Melech flying across the night sky.'},
  {id:'4-2',name:'The Coral Trap',src:'B16',legend:'A widow of Ngkeklau gave birth to a sea snake and a cat, who ran away to Ngulu. There the sea snake taught a man named Dedmau to make a coral fish trap, the beng, and asked him to care for her little sister and never feed her bananas. Since then coral traps are common, and cats never eat bananas.'},
  {id:'4-3',name:'Meluadeangel of Kayangel',src:'B1',legend:'The man-eating god Meluadeangel drove the people from Ngcheangel, and only an old woman, Delumumu, stayed. Her two sons killed the god with burnt rocks and floated his stomach to sea on a turtle shell. The people saw it and came home, and the two boys became the chiefs of Ngcheangel.'}];
-let lvl=0,tolukGot=false,hidden=new Set();
+let lvl=0,tolukGot=false,hidden=new Set(),thrownT=0;
 const nextBuilt=()=>lvl+1<WORLDS.length&&WORLDS[lvl+1].built;
 let grid,blocks,enemies,beads,items,decos,parts,pops;
-const solidT=t=>t===1||t===2||t>=5;
+// 9: inside a limestone rock (drawn as one natural shape); 10: palm crown, stood on from above
+const solidT=t=>t===1||t===2||(t>=5&&t!==10);
 function tileAt(c,r){if(r<0||r>=ROWS)return 0;if(c<0||c>=COLS)return 2;return grid[r][c];}
 function solidAt(c,r){if(r<0)return false;if(c<0||c>=COLS)return true;if(r>=ROWS)return false;return solidT(grid[r][c]);}
 function buildLevel(){
@@ -237,34 +238,53 @@ function buildLevel(){
   const O=(c,r)=>beads.push({x:c*T+T/2,y:r*T+T/2,got:false,ph:c*0.7});
   // a coconut lying on the sand: it stays where it is until the hero picks it up
   const C=c=>items.push({type:'coco',x:c*T+T/2,y:10*T,vx:0,vy:0,w:30,h:34,emerge:1,baseY:10*T,dir:1,onGround:true,still:true});
-  // a rough limestone rock sitting on the sand; you can stand on its top
-  const I=(a,b,top)=>{for(let c=a;c<=b;c++)for(let r=top;r<10;r++)grid[r][c]=9;decos.push({type:'outcrop',c:(a+b+1)/2,a,b,top});};
   const E=(type,c)=>enemies.push({type,c});
   const D=(type,c,o)=>decos.push(Object.assign({type,c},o||{}));
-  // 1. the beach
-  G(0,28);G(23,28,9);D('palm',1.6,{lean:-0.25});D('palm',6.5,{lean:0.2});D('bush',4);D('bush',21);
-  O(10,7);O(14,7);C(12);
-  O(16,6);O(17,5);O(18,5);O(19,6);E('crab',18);E('crab',26);
-  // 2. two little rock islands on the beach: a low one, then a tall one with beads above
-  G(32,50);D('palm',33.5,{lean:0.15});D('bush',49);I(35,37,8);I(40,42,6);for(let c=40;c<=43;c++)O(c,5);
-  for(let c=29;c<=31;c++)O(c,7);
-  E('hermit',44);E('crab',48);O(47,7);
-  // 3. limestone outcrop
-  G(53,62);R(57,6);R(58,6);O(57,5);O(58,5);E('crab',55);E('crab',61);D('bush',54);
-  O(63,6);O(64,5);O(65,6);
-  // 4. the open beach (checkpoint here): an arc of beads and a coconut on the sand
-  G(66,90);D('post',CHECK_C+0.5);
-  O(70,7);O(71,6);O(72,5);O(73,5);O(74,5);O(75,6);O(76,7);C(78);
-  E('hermit',80);E('crab',84);E('crab',87);if(!tolukGot)H(86,6);D('palm',82,{lean:-0.15});D('bush',89);
-  // 5. dunes and the long hop
-  G(94,107);G(100,104,9);O(97,6);E('crab',98);E('crab',103);D('palm',95.5,{lean:0.2});
-  P(109,111,8);for(let c=109;c<=111;c++)O(c,6);
-  // 6. stairway to the bai
-  G(113,COLS-1);O(116,7);O(117,7);O(118,7);E('crab',115);E('hermit',120);
-  for(let i=0;i<6;i++)R(124+i,9-i);
-  D("palm",144.5,{lean:-0.2});
-  enemies=enemies.map(e=>makeEnemy(e.type,e.c));
+  // a natural limestone rock: tops gives the top row of each column, so the rock has an uneven profile
+  const I=(a,tops,wet)=>{const b=a+tops.length-1;tops.forEach((t,i)=>{for(let r=t;r<(wet?ROWS:10);r++)grid[r][a+i]=9;});decos.push({type:'outcrop',c:(a+b+1)/2,a,b,top:Math.min(...tops),tops,wet});};
+  // a palm: hold is what its crown hides ('coco', 'beads' or nothing)
+  const Pm=(c,lean,hold,h)=>decos.push({type:'palm',c,lean,hold,h:h||4.2});
+  // a meas fish that leaps out of the water from column x0 to x1, every per seconds
+  const F=(x0,x1,per,ph,v0)=>enemies.push({type:'fish',x0,x1,per,ph,v0});
+  // 1. Aimeliik shore
+  G(0,30);Pm(1.6,-0.25);Pm(8,0.2,'coco');Pm(26,-0.15);D('bush',4);D('bush',13);
+  O(10,7);O(11,6);O(12,7);E('crab',15);E('hermit',22);E('crab',28);
+  I(17,[9,8,8,8,9]);for(let c=18;c<=20;c++)O(c,6);
+  for(let c=31;c<=33;c++)O(c,7);
+  // 2. rock islands in the water: a high path over the tops, a low one through the water
+  G(34,40);E('crab',37);
+  I(42,[8,7,7,8],1);I(49,[6,5,5,6],1);I(56,[8,7,8],1);I(61,[5,4,4,5],1);I(68,[7,6,7],1);Pm(69.3,-0.1);
+  O(43,5);O(44,5);O(50,3);O(51,3);O(57,5);O(62,2);O(63,2);
+  O(47,3);O(54,3);O(60,3);O(66,3);O(47,9);O(54,9);O(66,9);O(72,8);
+  E('hermit',50);E('hermit',62);
+  // 3. the meas fish lagoon: too wide to jump; bounce off the fish or swim
+  G(74,84);Pm(80,0.15);D('bush',76);for(let c=77;c<=79;c++)O(c,7);E('crab',82);
+  I(92,[8,8],1);for(let c=86;c<=90;c++)O(c,5);O(92,6);O(93,6);for(let c=94;c<=97;c++)O(c,6);
+  F(85.5,90.5,2.6,0.2,800);F(90.5,85.5,2.6,1.5,760);F(87,91.5,3.1,0.9,840);F(94.5,97.5,2.2,0.5,700);F(97.5,94.5,2.2,1.6,720);
+  // 4. the thrown shells (checkpoint): shells and sea creatures land all along here
+  G(98,125);G(129,149);D('post',CHECK_C+0.5);Pm(101,-0.2);Pm(131,0.15,'coco');D('bush',143);
+  I(111,[9,8,8,9]);I(137,[8,7,7,8]);
+  for(let c=108;c<=110;c++)O(c,7);O(119,7);O(120,6);O(121,6);O(122,6);O(123,7);for(let c=126;c<=128;c++)O(c,7);for(let c=144;c<=146;c++)O(c,7);
+  E('hermit',120);E('crab',135);E('crab',146);
+  // 5. the cliff: steps, a palm to climb, a walk along the top, and a hidden cave on the far side
+  G(150,194);D('bush',152);E('crab',153);
+  I(155,[9,8,8,8,7,7,7,7]);Pm(161.5,0.1);O(157,6);O(161,5);
+  I(164,[2,2,3,3,3,2,2,3,3,4,4,4,5,5]);{const ct=[2,2,3,3,3,2,2,3,3,4,4,4,5,5];for(let c=165;c<=176;c+=2)O(c,ct[c-164]-1);}E('hermit',171);
+  for(let c=168;c<=177;c++)for(let r=6;r<10;r++)grid[r][c]=0;decos.push({type:'cave',c:172,a:168,b:177,r0:6,rev:0});
+  for(let c=169;c<=176;c++)O(c,9);for(let c=172;c<=175;c++)O(c,7);if(!tolukGot)H(170,7);
+  {const cv=decos[decos.length-1];for(const o of beads)if(o.x>cv.a*T&&o.x<(cv.b+1)*T&&o.y>cv.r0*T&&o.y<10*T)o.inCave=cv;}
+  // 6. Airai: the school of meas fish offshore, the bai and the flag
+  Pm(186,-0.15,'beads');D('bush',182);E('crab',184);E('crab',190);
+  G(200,COLS-1);decos.push({type:'school',c:197.5,a:195,b:199});
+  F(195.5,199.5,2.4,0.3,780);F(199.5,195.5,2.4,1.5,760);for(let c=195;c<=199;c++)O(c,6);
+  Pm(205,0.2);D('bush',208);E('hermit',206);Pm(224,-0.2);
+  // palms: where each crown sits, and a ledge in it to stand on
+  for(const d of decos)if(d.type==='palm'){d.x=d.c*T;d.base=groundTop(Math.floor(d.c));d.H=d.h*T;d.tx=d.x+d.lean*d.H;d.ty=d.base-d.H;d.cr=Math.round((d.ty+10)/T);d.found=false;
+    const tc=Math.floor(d.tx/T);for(let c=tc-1;c<=tc+1;c++)if(c>=0&&c<COLS&&grid[d.cr][c]===0)grid[d.cr][c]=10;}
+  enemies=enemies.map(e=>e.type==='fish'?makeFish(e):makeEnemy(e.type,e.c));
 }
+function makeFish(d){return{type:'fish',x:d.x0*T,y:SURF+40,w:42,h:20,x0:d.x0*T,x1:d.x1*T,per:d.per,t:d.per-d.ph,v0:d.v0,state:'under',active:false,vx:0,vy:0,rot:0,dir:1,timer:0,kick:0,spin:0};}
+function palmXAt(d,y){const k=clamp((d.base+4-y)/(d.base+4-d.ty),0,1),cx=d.x+d.lean*d.H*0.15;return (1-k)*(1-k)*d.x+2*(1-k)*k*cx+k*k*d.tx;}
 function groundTop(c){let r=0;while(r<ROWS&&!solidAt(c,r)&&tileAt(c,r)!==3)r++;return r*T;}
 function makeEnemy(type,c){return{type,x:c*T+T/2,y:groundTop(c),vx:0,vy:0,w:type==='crab'?40:32,h:type==='crab'?26:32,state:'walk',dir:-1,t:Math.random()*9,active:false,timer:0,onGround:false,kick:0,spin:0};}
 
@@ -279,7 +299,7 @@ function moveBody(o,dt){
   const py=o.y;o.y+=o.vy*dt;o.onGround=false;
   l=o.x-o.w/2;r=o.x+o.w/2-0.01;const c0=Math.floor(l/T),c1=Math.floor(r/T);
   if(o.vy>=0){const rr=Math.floor(o.y/T);
-    for(let c=c0;c<=c1;c++){const t=tileAt(c,rr);if(solidAt(c,rr)||(t===3&&py<=rr*T+0.5)){o.y=rr*T;o.vy=0;o.onGround=true;break;}}}
+    for(let c=c0;c<=c1;c++){const t=tileAt(c,rr);if(solidAt(c,rr)||((t===3||t===10)&&py<=rr*T+0.5)){o.y=rr*T;o.vy=0;o.onGround=true;break;}}}
   else{const rr=Math.floor((o.y-o.h)/T);let hit=null,best=1e9;
     for(let c=c0;c<=c1;c++)if(solidAt(c,rr)){const d=Math.abs(c*T+T/2-o.x);if(d<best){best=d;hit=c;}}
     if(hit!==null){o.y=(rr+1)*T+o.h;o.vy=0;res.ceil=[hit,rr];}}
@@ -293,8 +313,8 @@ let score=0,beadCount=0,lives=3,time=300,checkpoint=false,stateT=0,bannerT=0,cam
 const P={x:0,y:0,vx:0,vy:0,w:26,h:50,face:1,onGround:false,strong:false,inv:0,coyote:0,jbuf:0,phase:0,sq:1,blink:3,skid:false,prevY:0,alpha:1,sink:false};
 function newGame(){score=0;beadCount=0;lives=3;lvl=0;checkpoint=false;tolukGot=false;startLife(true);}
 function nextWorld(){lvl++;checkpoint=false;tolukGot=false;startLife(true);}
-function startLife(intro){buildLevel();const c=checkpoint?CHECK_C+1.5:3;Object.assign(P,{x:c*T,y:groundTop(Math.floor(c)),vx:0,vy:0,face:1,strong:false,inv:0,sq:1,alpha:1,sink:false,phase:0,swim:false,swimT:0});
-  time=300;flagY=0;state=intro?'intro':'play';stateT=0;bannerT=intro?0:2.6;paused=false;camX=clamp(P.x-viewW*0.35,0,COLS*T-viewW);if(!intro)musicStart();}
+function startLife(intro){buildLevel();const c=checkpoint?CHECK_C+1.5:3;Object.assign(P,{x:c*T,y:groundTop(Math.floor(c)),vx:0,vy:0,face:1,strong:false,inv:0,sq:1,alpha:1,sink:false,phase:0,swim:false,climb:null});
+  time=400;thrownT=0;flagY=0;state=intro?'intro':'play';stateT=0;bannerT=intro?0:2.6;paused=false;camX=clamp(P.x-viewW*0.35,0,COLS*T-viewW);if(!intro)musicStart();}
 function beginPlay(){if(state!=='intro')return;state='play';stateT=0;bannerT=2.6;SFX.select();musicStart();}
 function addScore(n,x,y){score+=n;if(x!==undefined)pops.push({x,y,text:String(n),life:0.9});}
 function addBead(x,y){beadCount++;score+=200;SFX.bead();if(beadCount>=100){beadCount-=100;lives++;SFX.oneup();pops.push({x,y:y-20,text:'1UP',life:1.2});}
@@ -328,7 +348,7 @@ function update(dt){
   if(state==='clear'){updateClear(dt);updateFx(dt);return;}
   if(paused)return;
   if(bannerT>0)bannerT-=dt;
-  if(state==='play'){updatePlayer(dt);time-=dt;if(time<=0){time=0;die(false);}}
+  if(state==='play'){updatePlayer(dt);spawnThrown(dt);time-=dt;if(time<=0){time=0;die(false);}}
   else if(state==='dying'){P.vy+=(P.sink?60:2200)*dt;P.y+=P.vy*dt;if(P.sink)P.alpha=Math.max(0,1-stateT/1.2);
     if(stateT>2.8){lives--;if(lives<=0){state='over';stateT=0;best=Math.max(best,score);store.set('best',best);}else startLife();}}
   else if(state==='flag'){const g=10*T;if(P.y<g){P.y=Math.min(g,P.y+330*dt);}flagY=Math.min(1,flagY+dt/1.3);
@@ -341,26 +361,38 @@ function update(dt){
 }
 function pickHero(h){hero=h;store.set('hero',h);initAudio();SFX.select();newGame();}
 function updatePlayer(dt){
+  // palms: press up at a trunk to climb, down to climb down, jump to let go
+  if(!P.climb&&!P.swim&&input.up)for(const d of decos){if(d.type!=='palm')continue;const tx=palmXAt(d,P.y-24);
+    if(P.y<=d.base+2&&P.y>d.cr*T+8&&Math.abs(P.x-tx)<22){P.climb=d;P.vx=0;P.vy=0;P.face=P.x<tx?1:-1;break;}}
+  if(!P.climb&&input.down&&P.onGround)for(const d of decos)if(d.type==='palm'&&Math.abs(P.y-d.cr*T)<2&&Math.abs(P.x-d.tx)<T){P.climb=d;P.y=d.cr*T+10;break;}
+  if(P.climb){const d=P.climb,v=(input.down?1:0)-(input.up?1:0);
+    if(input.left)P.face=-1;else if(input.right)P.face=1;
+    if(pressed.jump){P.climb=null;P.vy=-720;P.vx=P.face*200;P.onGround=false;SFX.jump();}
+    else{P.vx=0;P.vy=0;P.onGround=false;P.y+=v*170*dt;if(v)P.phase+=dt*9;
+      if(P.y<=d.cr*T+2&&v<0){P.y=d.cr*T;P.x=d.tx;P.climb=null;P.onGround=true;}
+      else if(P.y>=d.base){P.y=d.base;P.climb=null;P.onGround=true;}
+      else P.x=palmXAt(d,P.y-24)-P.face*13;}}
+  if(!P.climb){
   const dir=(input.right?1:0)-(input.left?1:0),run=input.run,max=run?380:230;
   P.skid=false;
   if(dir){const against=Math.sign(P.vx)===-dir&&Math.abs(P.vx)>30;
-    const acc=P.onGround?(against?2600:1150):800;P.vx+=dir*acc*dt;if(against&&P.onGround)P.skid=true;
-    if(Math.abs(P.vx)>max)P.vx=Math.sign(P.vx)*Math.max(max,Math.abs(P.vx)-900*dt);
+    const acc=P.onGround?(against?2600:1150):800,v0=Math.abs(P.vx);P.vx+=dir*acc*dt;if(against&&P.onGround)P.skid=true;
+    // top speed: never faster than max; if already faster (B let go), ease back down to it
+    if(Math.abs(P.vx)>max)P.vx=Math.sign(P.vx)*Math.max(max,Math.min(Math.abs(P.vx),v0-900*dt));
     if(P.onGround||Math.abs(P.vx)<60)P.face=dir;}
   else{const d=(P.onGround?1600:220)*dt;P.vx=Math.abs(P.vx)<=d?0:P.vx-Math.sign(P.vx)*d;}
   if(pressed.jump)P.jbuf=0.13;else P.jbuf-=dt;
   if(P.onGround)P.coyote=0.09;else P.coyote-=dt;
   if(P.jbuf>0&&P.coyote>0){P.vy=-(790+Math.min(Math.abs(P.vx),380)*0.24);P.jbuf=0;P.coyote=0;P.onGround=false;SFX.jump();P.sq=1.25;
     for(let i=0;i<4;i++)parts.push({k:'dust',x:P.x+(Math.random()-0.5)*20,y:P.y,vx:(Math.random()-0.5)*80,vy:-30,life:0.4,max:0.4});}
-  // water: he can swim. Each jump press is a stroke; near the edge a stroke takes him out.
-  // Three seconds without a stroke and he starts to sink; if he still doesn't swim, he goes under.
+  // water: he sinks as soon as he lands in it. Each jump press is a stroke that lifts him;
+  // a stroke by the edge takes him out. If he stops swimming he goes under.
   if(P.y>SURF+2){
-    if(!P.swim){P.swim=true;P.swimT=0;P.vy*=0.25;SFX.splash();for(let i=0;i<10;i++)parts.push({k:'drop',x:P.x+(Math.random()-0.5)*30,y:SURF,vx:(Math.random()-0.5)*200,vy:-150-Math.random()*220,life:0.7,max:0.7});}
-    P.swimT+=dt;P.jbuf=0;
-    if(pressed.jump){P.vy=-650;P.swimT=0;SFX.jump();for(let i=0;i<5;i++)parts.push({k:'drop',x:P.x+(Math.random()-0.5)*24,y:SURF,vx:(Math.random()-0.5)*120,vy:-80-Math.random()*120,life:0.45,max:0.45});}
-    if(P.vy<-60)P.vy+=1750*dt;
-    else if(P.swimT>3){P.vy=Math.min(P.vy+400*dt,24);if(Math.random()<dt*6)parts.push({k:'drop',x:P.x+(Math.random()-0.5)*12,y:P.y-P.h,vx:0,vy:-60,life:0.5,max:0.5});}
-    else P.vy+=((SURF+36-P.y)*40-P.vy*7)*dt;
+    if(!P.swim){P.swim=true;P.vy*=0.25;SFX.splash();for(let i=0;i<10;i++)parts.push({k:'drop',x:P.x+(Math.random()-0.5)*30,y:SURF,vx:(Math.random()-0.5)*200,vy:-150-Math.random()*220,life:0.7,max:0.7});}
+    P.jbuf=0;
+    if(pressed.jump){P.vy=-860;SFX.jump();for(let i=0;i<5;i++)parts.push({k:'drop',x:P.x+(Math.random()-0.5)*24,y:SURF,vx:(Math.random()-0.5)*120,vy:-80-Math.random()*120,life:0.45,max:0.45});}
+    if(P.vy<0)P.vy+=1750*dt;
+    else{P.vy=Math.min(P.vy+1500*dt,48);if(Math.random()<dt*5)parts.push({k:'drop',x:P.x+(Math.random()-0.5)*12,y:P.y-P.h,vx:0,vy:-60,life:0.5,max:0.5});}
     const sw=run?190:150;if(Math.abs(P.vx)>sw)P.vx=Math.sign(P.vx)*sw;P.phase+=dt*5;
   }else{P.swim=false;const g=(P.vy<0&&input.jump)?1750:3500;P.vy=Math.min(P.vy+g*dt,950);}
   const wasGround=P.onGround,vyBefore=P.vy;P.prevY=P.y;
@@ -372,13 +404,19 @@ function updatePlayer(dt){
   if(P.onGround&&!wasGround&&vyBefore>350){P.sq=0.78;for(let i=0;i<5;i++)parts.push({k:'dust',x:P.x+(Math.random()-0.5)*26,y:P.y,vx:(Math.random()-0.5)*140,vy:-20-Math.random()*40,life:0.45,max:0.45});}
   if(P.onGround&&Math.abs(P.vx)>300&&Math.random()<dt*14)parts.push({k:'dust',x:P.x-P.face*10,y:P.y,vx:-P.face*40,vy:-30,life:0.35,max:0.35});
   P.phase+=dt*(4+Math.abs(P.vx)*0.045);P.sq+=(1-P.sq)*Math.min(1,dt*14);
+  }
   if(P.inv>0)P.inv-=dt;P.blink-=dt;if(P.blink<-0.12)P.blink=2+Math.random()*3;
   if(P.x<P.w/2)P.x=P.w/2;
   if(P.swim&&P.y>SURF+66){die(true);return;}
+  for(const d of decos){
+    if(d.type==='palm'&&d.hold&&!d.found&&P.onGround&&Math.abs(P.y-d.cr*T)<2&&Math.abs(P.x-d.tx)<T*1.6)revealPalm(d);
+    else if(d.type==='cave'&&P.x>d.a*T&&P.x<(d.b+1)*T&&P.y>d.r0*T&&P.y<=10*T)d.rev=Math.min(1,d.rev+dt*3);}
   if(!checkpoint&&P.x>CHECK_C*T+T/2){checkpoint=true;SFX.select();pops.push({x:CHECK_C*T+T/2,y:6*T,text:'Checkpoint',life:1.4});}
   for(const o of beads)if(!o.got&&Math.abs(o.x-P.x)<P.w/2+12&&o.y>P.y-P.h-12&&o.y<P.y+12){o.got=true;addBead(o.x,o.y);}
   for(const e of enemies){if(!e.active||e.state==='dead'||e.state==='flat'||!overlap(P,e))continue;
     const stomp=P.vy>0&&P.prevY<=e.y-e.h+16;
+    if(e.type==='fish'){if(e.state!=='leap')continue;if(stomp){bounce(e);if(!e.hit){e.hit=1;addScore(100,e.x,e.y-40);}}else hurt();if(state!=='play')return;continue;}
+    if(e.type==='thrown'){if(stomp){const pts=e.state==='fall'?200:100;e.state='flat';e.timer=0.4;bounce(e);addScore(pts,e.x,e.y-40);}else if(e.state==='fall')hurt();if(state!=='play')return;continue;}
     if(e.type==='crab'){if(stomp){e.state='flat';e.timer=0.6;bounce(e);addScore(100,e.x,e.y-40);}else hurt();}
     else if(e.state==='walk'){if(stomp){e.state='shell';e.timer=7;bounce(e);addScore(100,e.x,e.y-40);}else hurt();}
     else if(e.state==='shell'){e.state='slide';e.dir=P.x<e.x?1:-1;e.kick=0.3;SFX.kick();addScore(100,e.x,e.y-40);if(stomp)bounce(e);}
@@ -388,11 +426,33 @@ function updatePlayer(dt){
   if(P.x+P.w/2>=poleX-4&&P.y>2*T){state='flag';stateT=0;P.vx=0;P.vy=0;P.x=poleX-14;P.face=1;musicStop();SFX.flag();
     const h=(10*T-P.y)/T;flagPts=h>=6?5000:h>=4?2000:h>=2.5?800:h>=1?400:100;addScore(flagPts,poleX+30,P.y-60);}
 }
+function revealPalm(d){d.found=true;SFX.sprout();
+  for(let i=0;i<8;i++)parts.push({k:'leaf',x:d.tx+(Math.random()-0.5)*80,y:d.cr*T-20,vx:(Math.random()-0.5)*240,vy:-120-Math.random()*200,life:0.9,max:0.9,rot:Math.random()*6});
+  if(d.hold==='coco')items.push({type:'coco',x:d.tx,y:d.cr*T,vx:0,vy:-480,w:30,h:34,emerge:1,baseY:d.cr*T,dir:1,onGround:false,still:true,wait:0.45});
+  else for(let i=0;i<5;i++)beads.push({x:d.tx+(i-2)*30,y:d.cr*T-62-(2-Math.abs(i-2))*16,got:false,ph:i});}
+// shells and sea creatures thrown after the fish: they come down from the sky ahead of the hero
+function spawnThrown(dt){const [a,b]=SHELL_ZONE;if(P.x<a*T||P.x>b*T)return;thrownT-=dt;if(thrownT>0)return;thrownT=0.9+Math.random()*0.9;
+  const x=clamp(P.x+60+Math.random()*460,a*T,(b+2)*T);
+  enemies.push({type:'thrown',kind:['conch','clam','star'][Math.floor(Math.random()*3)],x,y:-30,vx:-(30+Math.random()*90),vy:Math.random()*60,w:30,h:24,state:'fall',active:true,t:0,spin:0,timer:0,dir:-1,kick:0,onGround:false});}
 function bounce(e){P.vy=input.jump?-860:-540;P.y=e.y-e.h;SFX.stomp();for(let i=0;i<5;i++)parts.push({k:'star',x:e.x,y:e.y-e.h,vx:(Math.random()-0.5)*260,vy:-Math.random()*200,life:0.4,max:0.4});}
 function updateEnemies(dt){
   for(const e of enemies){
     if(!e.active){if(e.x<camX+viewW+T*2)e.active=true;else continue;}
     e.t+=dt;
+    if(e.type==='fish'){
+      if(e.state==='dead'){e.vy+=2400*dt;e.y+=e.vy*dt;e.x+=e.vx*dt;if(e.y>VH+200)e.gone=true;continue;}
+      if(e.state==='under'){if(e.t>=e.per){e.t=0;e.state='leap';e.hit=0;const fl=2*e.v0/1400;e.x=e.x0;e.y=SURF+18;e.vy=-e.v0;e.vx=(e.x1-e.x0)/fl;e.dir=Math.sign(e.vx);
+          if(Math.abs(e.x-camX-viewW/2)<viewW/2+T)for(let i=0;i<6;i++)parts.push({k:'drop',x:e.x,y:SURF,vx:(Math.random()-0.5)*160,vy:-120-Math.random()*160,life:0.5,max:0.5});}}
+      else{e.vy+=1400*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;e.rot=Math.atan2(e.vy,Math.abs(e.vx));
+        if(e.vy>0&&e.y>SURF+18){e.state='under';if(Math.abs(e.x-camX-viewW/2)<viewW/2+T)for(let i=0;i<6;i++)parts.push({k:'drop',x:e.x,y:SURF,vx:(Math.random()-0.5)*160,vy:-120-Math.random()*160,life:0.5,max:0.5});}}
+      continue;}
+    if(e.type==='thrown'){
+      if(e.state==='flat'||e.state==='dead'){e.timer-=dt;if(e.timer<=0||e.state==='dead')e.gone=true;continue;}
+      if(e.state==='fall'){e.vy+=1100*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;e.spin+=dt*e.vx*0.04;const c=Math.floor(e.x/T),r=Math.floor(e.y/T);
+        if(e.vy>0&&solidAt(c,r)){e.y=r*T;e.state='rest';e.timer=2.6;e.vx=0;if(Math.abs(e.x-camX-viewW/2)<viewW/2)SFX.bump();}
+        else if(e.y>SURF+6){e.gone=true;for(let i=0;i<8;i++)parts.push({k:'drop',x:e.x,y:SURF,vx:(Math.random()-0.5)*180,vy:-140-Math.random()*200,life:0.55,max:0.55});}}
+      else{e.timer-=dt;if(e.timer<=0)e.gone=true;}
+      continue;}
     if(e.state==='dead'){e.vy+=2400*dt;e.y+=e.vy*dt;e.x+=e.vx*dt;e.spin+=dt*8;if(e.y>VH+200)e.gone=true;continue;}
     if(e.state==='flat'){e.timer-=dt;if(e.timer<=0)e.gone=true;continue;}
     if(e.state==='shell'){e.timer-=dt;if(e.timer<=0)e.state='walk';}
@@ -401,7 +461,7 @@ function updateEnemies(dt){
     e.vx=e.dir*sp;e.vy=Math.min(e.vy+2400*dt,900);
     const res=moveBody(e,dt);
     if(res.wall){e.dir=-res.wall;if(e.state==='slide'&&Math.abs(e.x-camX-viewW/2)<viewW/2+T)SFX.bump();}
-    if(e.state==='walk'&&e.onGround){const fx=e.x+e.dir*(e.w/2+2),c=Math.floor(fx/T),r=Math.floor((e.y+2)/T);if(!solidAt(c,r)&&tileAt(c,r)!==3)e.dir=-e.dir;}
+    if(e.state==='walk'&&e.type!=='crab'&&e.onGround){const fx=e.x+e.dir*(e.w/2+2),c=Math.floor(fx/T),r=Math.floor((e.y+2)/T);if(!solidAt(c,r)&&tileAt(c,r)!==3)e.dir=-e.dir;}
     if(e.state==='slide')e.spin+=dt*e.dir*14;
     if(e.y-e.h>SURF+10)e.gone=true;
   }
@@ -414,12 +474,13 @@ function updateEnemies(dt){
 }
 function updateItems(dt){
   for(const it of items){
+    if(it.wait>0)it.wait-=dt;
     if(it.emerge<1){it.emerge=Math.min(1,it.emerge+dt/0.55);it.y=it.baseY+T*(1-it.emerge);if(it.emerge>=1){it.y=it.baseY;it.vx=it.dir*130;}continue;}
     it.vy=Math.min(it.vy+2200*dt,900);const res=moveBody(it,dt);if(res.wall){it.dir=-res.wall;}it.vx=it.still?0:it.dir*130;
     if(it.y-it.h>SURF)it.gone=true;
     if(state==='play'&&overlap(P,it)&&it.type==='toluk'){it.gone=true;tolukGot=true;SFX.oneup();addScore(5000,it.x,it.y-30);pops.push({x:it.x,y:it.y-60,text:'Toluk!',life:1.4});
       for(let i=0;i<14;i++){const a=i/14*Math.PI*2;parts.push({k:'spark',x:it.x,y:it.y-12,vx:Math.cos(a)*220,vy:Math.sin(a)*220,life:0.6,max:0.6});}continue;}
-    if(state==='play'&&overlap(P,it)){it.gone=true;if(!P.strong){P.strong=true;SFX.power();addScore(1000,it.x,it.y-40);}else{SFX.power();addScore(1000,it.x,it.y-40);}
+    if(state==='play'&&!(it.wait>0)&&overlap(P,it)){it.gone=true;if(!P.strong){P.strong=true;SFX.power();addScore(1000,it.x,it.y-40);}else{SFX.power();addScore(1000,it.x,it.y-40);}
       for(let i=0;i<10;i++){const a=i/10*Math.PI*2;parts.push({k:'spark',x:P.x,y:P.y-25,vx:Math.cos(a)*180,vy:Math.sin(a)*180,life:0.5,max:0.5});}}
   }
   items=items.filter(i=>!i.gone);
@@ -462,20 +523,21 @@ function island(x,base,w,h,top,side,shade){
 // a rough, irregular lump of weathered limestone on the beach, with plants growing on top
 function drawOutcrop(d){
   if(!d.pts){let sd=d.a*977+d.top*131;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
-    const x0=d.a*T,x1=(d.b+1)*T,top=d.top*T,base=10*T+4,pts=[];
-    // left side: climbs from a wide foot, bulging and notched
-    const n=6;for(let i=0;i<=n;i++){const f=i/n,y=base-(base-top-10)*f;pts.push([x0-14+f*12+(rn()-0.5)*14+Math.sin(f*7)*5,y]);}
-    // top: uneven but walkable, with small knobs
-    pts.push([x0+6,top+2]);for(let i=1;i<7;i++){const f=i/7;pts.push([x0+6+(x1-x0-12)*f,top+(rn()-0.5)*6-(i%3===1?3:0)]);}pts.push([x1-6,top+3]);
-    for(let i=n;i>=0;i--){const f=i/n,y=base-(base-top-10)*f;pts.push([x1+14-f*12+(rn()-0.5)*14+Math.cos(f*6)*5,y]);}
+    const x0=d.a*T,x1=(d.b+1)*T,top=d.top*T,base=d.wet?SURF+26:10*T+4,pts=[],tp=(d.tops||[d.top]).map(t=>t*T),L=tp.length;
+    // sides: steep near the top, spreading into a rough foot
+    const sp0=Math.min(26,8+(base-tp[0])*0.08),sp1=Math.min(26,8+(base-tp[L-1])*0.08),n=5;
+    for(let i=0;i<=n;i++){const f=i/n,y=base-(base-tp[0]-12)*f;pts.push([x0-sp0*(1-f)*(1-f)+(rn()-0.5)*8+Math.sin(f*7)*3,y]);}
+    // the top follows each column, with knobs and dips
+    for(let i=0;i<L;i++){const cx=x0+i*T;pts.push([cx+7,tp[i]+(rn()-0.5)*3]);pts.push([cx+T/2+(rn()-0.5)*8,tp[i]-1-rn()*3]);pts.push([cx+T-7,tp[i]+(rn()-0.5)*3]);}
+    for(let i=n;i>=0;i--){const f=i/n,y=base-(base-tp[L-1]-12)*f;pts.push([x1+sp1*(1-f)*(1-f)+(rn()-0.5)*8+Math.cos(f*6)*3,y]);}
     const cracks=[],pits=[],faces=[],tufts=[];
     for(let i=0;i<5;i++){const cx=x0+8+rn()*(x1-x0-16),cy=top+14+rn()*(base-top-30);cracks.push([cx,cy,(rn()-0.5)*14,10+rn()*18,(rn()-0.5)*10]);}
     for(let i=0;i<9;i++)pits.push([x0+6+rn()*(x1-x0-12),top+10+rn()*(base-top-24),1.5+rn()*2.5]);
     for(let i=0;i<3;i++){const fx=x0+10+rn()*(x1-x0-30),fy=top+12+rn()*(base-top-40);faces.push([fx,fy,14+rn()*14,10+rn()*12]);}
-    for(let i=0;i<4;i++)tufts.push([x0+8+rn()*(x1-x0-16),top+2,5+rn()*6,rn()]);
+    for(let i=0;i<Math.max(2,L+1);i++){const k=Math.floor(rn()*L);tufts.push([x0+k*T+8+rn()*(T-16),tp[k]+2,5+rn()*6,rn()]);}
     Object.assign(d,{pts,cracks,pits,faces,tufts,x0,x1,topY:top,base});}
   const {pts,x0,x1,topY,base}=d;
-  ctx.fillStyle='rgba(120,80,40,.25)';ctx.beginPath();ctx.ellipse((x0+x1)/2,base,(x1-x0)/2+18,7,0,0,Math.PI*2);ctx.fill();
+  if(!d.wet){ctx.fillStyle='rgba(120,80,40,.25)';ctx.beginPath();ctx.ellipse((x0+x1)/2,base,(x1-x0)/2+18,7,0,0,Math.PI*2);ctx.fill();}
   const g=ctx.createLinearGradient(x0-14,topY,x1+14,base);g.addColorStop(0,'#cdd2c4');g.addColorStop(0.5,'#a9b0a1');g.addColorStop(1,'#7c8475');
   ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
   for(let i=1;i<pts.length;i++){const p=pts[i],q=pts[i-1];ctx.quadraticCurveTo(q[0],q[1],(p[0]+q[0])/2,(p[1]+q[1])/2);}ctx.lineTo(pts[pts.length-1][0],pts[pts.length-1][1]);ctx.closePath();ctx.fill();
@@ -488,6 +550,7 @@ function drawOutcrop(d){
   for(const [cx,cy,dx,len,k] of d.cracks){ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+dx*0.4+k*0.3,cy+len*0.5);ctx.lineTo(cx+dx,cy+len);ctx.stroke();}
   ctx.fillStyle='rgba(60,68,58,.45)';for(const [px,py,r] of d.pits){ctx.beginPath();ctx.ellipse(px,py,r,r*0.7,0,0,Math.PI*2);ctx.fill();}
   ctx.restore();
+  if(d.wet){ctx.fillStyle='rgba(14,111,143,.55)';ctx.fillRect(x0-24,SURF+3,x1-x0+48,base-SURF);ctx.fillStyle='rgba(255,255,255,.75)';rr(x0-20,SURF,x1-x0+40,4,2);ctx.fill();}
   // moss and small plants growing on the top
   for(const [tx,ty,r,k] of d.tufts){ctx.fillStyle=k>0.5?'#4f9e4c':'#3d8a43';ctx.beginPath();ctx.ellipse(tx,ty+1,r*1.4,r*0.55,0,Math.PI,0);ctx.fill();
     ctx.strokeStyle='#3f8f45';ctx.lineWidth=2;for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(tx+i*3,ty);ctx.quadraticCurveTo(tx+i*5,ty-r*0.9,tx+i*7,ty-r*1.3);ctx.stroke();}}
@@ -582,8 +645,8 @@ function drawBlock(t,x,y){
   else if(t===8){const g=ctx.createLinearGradient(x,y,x,y+T);g.addColorStop(0,'#b08c68');g.addColorStop(1,'#8a6a4c');ctx.fillStyle=g;rr(x+1,y+1,T-2,T-2,9);ctx.fill();
     ctx.strokeStyle='#6d523a';ctx.lineWidth=2.5;ctx.stroke();ctx.fillStyle='#6d523a';for(const [a,b] of [[9,9],[T-9,9],[9,T-9],[T-9,T-9]]){ctx.beginPath();ctx.arc(x+a,y+b,2.5,0,Math.PI*2);ctx.fill();}}
 }
-function drawPalm(c,lean){
-  const x=c*T,base=groundTop(Math.floor(c)),h=T*4.2,sw=Math.sin(clock*1.3+c)*0.04,tx=x+lean*h+sw*h*0.5,ty=base-h;
+function drawPalm(d){
+  const c=d.c,lean=d.lean,x=d.x,base=d.base,h=d.H,sw=Math.sin(clock*1.3+c)*0.04,tx=x+lean*h+sw*h*0.5,ty=base-h;
   ctx.lineCap='round';ctx.strokeStyle='#8b6239';ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(x,base+4);ctx.quadraticCurveTo(x+lean*h*0.15,base-h*0.55,tx,ty);ctx.stroke();
   ctx.strokeStyle='#a9794b';ctx.lineWidth=4;for(let i=1;i<10;i++){const k=i/10,px=(1-k)*(1-k)*x+2*(1-k)*k*(x+lean*h*0.15)+k*k*tx,py=(1-k)*(1-k)*(base+4)+2*(1-k)*k*(base-h*0.55)+k*k*ty;ctx.beginPath();ctx.moveTo(px-6,py);ctx.lineTo(px+6,py+3);ctx.stroke();}
   for(let i=0;i<7;i++){const a=-Math.PI/2+(i-3)*0.55+sw*3+(i%2?0.12:-0.05),len=70+(i%3)*12,ex=tx+Math.cos(a)*len,ey=ty+Math.sin(a)*len*0.55+len*0.35;
@@ -772,14 +835,56 @@ function drawHermit(e){
 }
 function drawCoconut(it){
   ctx.save();ctx.translate(it.x,it.y);if(it.emerge<1){ctx.beginPath();ctx.rect(-40,-100,80,100+(it.baseY-it.y));ctx.clip();}
-  const bob=Math.sin(clock*8)*1.5;
-  const g=ctx.createRadialGradient(-6,-24+bob,3,0,-17+bob,20);g.addColorStop(0,'#c9ec7a');g.addColorStop(0.55,'#6db33c');g.addColorStop(1,'#3d7d22');ctx.fillStyle=g;
-  ctx.beginPath();ctx.ellipse(0,-16+bob,14,16,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#7a5a2a';ctx.beginPath();ctx.ellipse(0,-31+bob,4,2.5,0,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#2c6e2a';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(-1,-32+bob);ctx.quadraticCurveTo(6,-40+bob,12,-37+bob);ctx.stroke();
-  ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(4,-31+bob);ctx.lineTo(4,-24+bob);ctx.stroke();
+  const b=Math.sin(clock*8)*1.5;
+  ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(0,0,13,3,0,0,Math.PI*2);ctx.fill();
+  const g=ctx.createRadialGradient(-6,-23+b,2,0,-15+b,19);g.addColorStop(0,'#b67c45');g.addColorStop(0.55,'#7d4b25');g.addColorStop(1,'#4a2a14');ctx.fillStyle=g;
+  ctx.beginPath();ctx.moveTo(0,-32+b);ctx.bezierCurveTo(12,-31+b,16,-18+b,14,-9+b);ctx.bezierCurveTo(12,-1+b,-12,-1+b,-14,-9+b);ctx.bezierCurveTo(-16,-18+b,-12,-31+b,0,-32+b);ctx.fill();
+  ctx.strokeStyle='rgba(45,22,8,.55)';ctx.lineWidth=1.2;ctx.lineCap='round';
+  for(const [x0,y0,x1,y1] of [[-9,-26,-12,-8],[-4,-29,-6,-5],[4,-29,6,-5],[9,-26,12,-8],[0,-30,0,-3]]){ctx.beginPath();ctx.moveTo(x0,y0+b);ctx.quadraticCurveTo((x0+x1)/2*1.25,(y0+y1)/2+b,x1,y1+b);ctx.stroke();}
+  ctx.fillStyle='rgba(255,225,180,.28)';ctx.beginPath();ctx.ellipse(-6,-22+b,3.5,6,-0.4,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#24120a';for(const [ex,ey] of [[-4,-23],[4,-23],[0,-17]]){ctx.beginPath();ctx.ellipse(ex,ey+b,2.4,2,0,0,Math.PI*2);ctx.fill();}
+  ctx.fillStyle='#3d8a2e';ctx.beginPath();ctx.moveTo(0,-31+b);ctx.quadraticCurveTo(4,-42+b,13,-41+b);ctx.quadraticCurveTo(7,-35+b,0,-31+b);ctx.fill();
+  ctx.fillStyle='#57a83f';ctx.beginPath();ctx.moveTo(0,-31+b);ctx.quadraticCurveTo(-3,-40+b,-10,-40+b);ctx.quadraticCurveTo(-5,-34+b,0,-31+b);ctx.fill();
   ctx.restore();
 }
+// a meas fish (rabbitfish): olive back, pale belly, gold spots
+function drawFish(e){if(e.state!=='leap'&&e.state!=='dead')return;
+  ctx.save();ctx.translate(e.x,e.y-10);ctx.scale(e.dir||1,1);ctx.rotate(e.rot||0);
+  ctx.fillStyle='#6f7a3c';ctx.beginPath();ctx.moveTo(-18,0);ctx.lineTo(-30,-9);ctx.lineTo(-27,0);ctx.lineTo(-30,9);ctx.closePath();ctx.fill();
+  const g=ctx.createLinearGradient(0,-11,0,11);g.addColorStop(0,'#5e6a30');g.addColorStop(0.5,'#a9ad5c');g.addColorStop(1,'#eee6b6');ctx.fillStyle=g;
+  ctx.beginPath();ctx.ellipse(0,0,21,11,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#4f5a26';ctx.lineWidth=1.6;ctx.beginPath();for(let i=0;i<6;i++){const x=-12+i*4.5;ctx.moveTo(x,-9.5);ctx.lineTo(x+1,-15);}ctx.stroke();
+  ctx.fillStyle='rgba(255,230,140,.8)';for(const [a,b2] of [[-8,-3],[-2,-5],[4,-3],[-4,2],[2,1],[8,-1]]){ctx.beginPath();ctx.arc(a,b2,1.4,0,Math.PI*2);ctx.fill();}
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(13,-3,3.2,0,Math.PI*2);ctx.fill();ctx.fillStyle='#111';ctx.beginPath();ctx.arc(13.8,-3,1.7,0,Math.PI*2);ctx.fill();
+  ctx.restore();}
+// the school circling under the water off Airai
+function drawSchool(d){const cx=(d.a+d.b+1)/2*T,cy=SURF+48,rx=(d.b-d.a+1)*T*0.32;ctx.fillStyle='rgba(30,70,60,.55)';
+  for(let i=0;i<9;i++){const a=clock*1.4+i*0.7,x=cx+Math.cos(a)*rx,y=cy+Math.sin(a)*14+(i%3)*6,dir=-Math.sin(a)>0?1:-1;
+    ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.beginPath();ctx.ellipse(0,0,10,4.5,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(-15,-5);ctx.lineTo(-15,5);ctx.fill();ctx.restore();}}
+// shells and sea creatures coming down; a shadow shows where a falling one will land
+function drawThrown(e){
+  if(e.state==='fall'){const tl=(-e.vy+Math.sqrt(e.vy*e.vy+2*1100*Math.max(0,10*T-e.y)))/1100,lx=e.x+e.vx*tl,gy=groundTop(Math.floor(lx/T));
+    if(gy<VH){const k=clamp(1-tl/1.2,0.2,1);ctx.fillStyle='rgba(0,0,0,'+(0.25*k)+')';ctx.beginPath();ctx.ellipse(lx,gy,16*k,4*k,0,0,Math.PI*2);ctx.fill();}}
+  ctx.save();ctx.translate(e.x,e.y-11);if(e.state==='flat')ctx.scale(1.3,0.4);else if(e.state==='rest'&&e.timer<0.6)ctx.globalAlpha=e.timer/0.6;
+  ctx.rotate(e.state==='fall'?e.spin:0);
+  if(e.kind==='star'){ctx.fillStyle='#f07a3a';ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?6:15;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.fill();
+    ctx.fillStyle='#ffc07a';for(let i=0;i<5;i++){const a=-Math.PI/2+i*Math.PI*0.4;ctx.beginPath();ctx.arc(Math.cos(a)*8,Math.sin(a)*8,1.6,0,Math.PI*2);ctx.fill();}}
+  else if(e.kind==='clam'){ctx.fillStyle='#f3d9b8';ctx.beginPath();ctx.moveTo(-3,9);ctx.lineTo(-15,-1);ctx.quadraticCurveTo(0,-20,15,-1);ctx.lineTo(3,9);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#c98f6a';ctx.lineWidth=1.5;for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(0,8);ctx.lineTo(i*4.4,-9+Math.abs(i)*1.6);ctx.stroke();}ctx.fillStyle='#e9a7a0';ctx.fillRect(-4,6,8,4);}
+  else{ctx.fillStyle='#f4e2c4';ctx.beginPath();ctx.moveTo(-15,4);ctx.quadraticCurveTo(-4,-14,10,-8);ctx.lineTo(16,0);ctx.quadraticCurveTo(4,10,-15,4);ctx.fill();
+    ctx.fillStyle='#f2a7a0';ctx.beginPath();ctx.ellipse(2,2,6,3,0.2,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#c4946a';ctx.lineWidth=1.4;for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(-6+i*6,-4+i*1,4-i,Math.PI,Math.PI*2);ctx.stroke();}}
+  ctx.restore();}
+function drawCave(d){const x0=d.a*T,x1=(d.b+1)*T,y0=d.r0*T,y1=10*T;
+  // a faint crack in the rock is the only sign of the cave
+  ctx.strokeStyle='rgba(40,44,38,.5)';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1+8,y0+20);ctx.lineTo(x1,y0+64);ctx.lineTo(x1+6,y0+112);ctx.lineTo(x1+1,y1-4);ctx.stroke();
+  if(d.rev<=0)return;ctx.save();ctx.globalAlpha=d.rev;
+  const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'#262a25');g.addColorStop(1,'#43483f');ctx.fillStyle=g;
+  ctx.beginPath();ctx.moveTo(x0+8,y1);ctx.quadraticCurveTo(x0-6,y0+40,x0+30,y0+10);
+  for(let i=1;i<=8;i++){const x=x0+30+(x1-x0-10)*i/8;ctx.lineTo(x,y0+6+Math.sin(i*2.3)*6);}ctx.lineTo(x1+22,y0+30);ctx.lineTo(x1+22,y1);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#565c51';for(let i=0;i<7;i++){const sx=x0+42+i*(x1-x0-60)/6;ctx.beginPath();ctx.moveTo(sx-6,y0+8);ctx.lineTo(sx,y0+24+(i%2)*12);ctx.lineTo(sx+6,y0+8);ctx.fill();}
+  ctx.fillStyle='rgba(255,230,160,.08)';ctx.beginPath();ctx.ellipse((x0+x1)/2,y1-20,(x1-x0)/2,30,0,0,Math.PI*2);ctx.fill();
+  ctx.restore();}
 function drawParts(){
   for(const p of parts){const a=Math.max(0,p.life/p.max);ctx.globalAlpha=a;
     if(p.k==='dust'){ctx.fillStyle='#f6e6bd';ctx.beginPath();ctx.arc(p.x,p.y-4,4+(1-a)*6,0,Math.PI*2);ctx.fill();}
@@ -799,14 +904,15 @@ function drawWorld(){
   ctx.fillStyle=waterGrad;ctx.fillRect(camX-10,SURF,viewW+20,VH-SURF);
   ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.moveTo(camX-10,SURF);for(let x=Math.floor(camX/16)*16-16;x<=camX+viewW+16;x+=16)ctx.lineTo(x,SURF+Math.sin(x*0.05+clock*3)*2.5-1);ctx.lineTo(camX+viewW+10,SURF+4);ctx.lineTo(camX-10,SURF+4);ctx.fill();
   if(camX+viewW>BAI_C*T-200)drawBai();
-  for(const d of decos){if(d.c*T<camX-300||d.c*T>camX+viewW+300)continue;if(d.type==='palm')drawPalm(d.c,d.lean);else if(d.type==='bush')drawBush(d.c);else if(d.type==='post')drawPost(d.c);else if(d.type==='outcrop')drawOutcrop(d);}
+  for(const d of decos){if(d.c*T<camX-300||d.c*T>camX+viewW+300)continue;if(d.type==='palm')drawPalm(d);else if(d.type==='bush')drawBush(d.c);else if(d.type==='post')drawPost(d.c);else if(d.type==='outcrop')drawOutcrop(d);else if(d.type==='cave')drawCave(d);else if(d.type==='school')drawSchool(d);}
   if(camX+viewW>POLE_C*T-100)drawPole();
   for(const it of items)it.type==='toluk'?drawToluk(it):drawCoconut(it);
   drawTiles(c0,c1);
-  for(const o of beads)if(!o.got&&o.x>camX-30&&o.x<camX+viewW+30){drawBead(o.x,o.y+Math.sin(clock*2+o.ph)*1.5,9,beadKind(o.x,o.y));if((clock*60+o.x)%150<8){ctx.fillStyle='#fff';ctx.fillRect(o.x-3,o.y-6,3,2);}}
-  for(const e of enemies)if(e.active)(e.type==='crab'?drawCrab:drawHermit)(e);
+  for(const o of beads)if(!o.got&&o.x>camX-30&&o.x<camX+viewW+30&&!(o.inCave&&o.inCave.rev<=0)){ctx.globalAlpha=o.inCave?o.inCave.rev:1;drawBead(o.x,o.y+Math.sin(clock*2+o.ph)*1.5,9,beadKind(o.x,o.y));if((clock*60+o.x)%150<8){ctx.fillStyle='#fff';ctx.fillRect(o.x-3,o.y-6,3,2);}}
+  ctx.globalAlpha=1;
+  for(const e of enemies)if(e.active)(e.type==='crab'?drawCrab:e.type==='fish'?drawFish:e.type==='thrown'?drawThrown:drawHermit)(e);
   if(state!=='title'){
-    const pose=state==='dying'?(P.sink?'fall':'die'):state==='flag'?'climb':state==='walkin'?'run':P.swim?'run':!P.onGround?(P.vy<0?'jump':'fall'):P.skid?'skid':Math.abs(P.vx)>8?'run':'stand';
+    const pose=state==='dying'?(P.sink?'fall':'die'):state==='flag'?'climb':P.climb?'climb':state==='walkin'?'run':P.swim?'run':!P.onGround?(P.vy<0?'jump':'fall'):P.skid?'skid':Math.abs(P.vx)>8?'run':'stand';
     if(!(P.inv>0&&Math.floor(P.inv*14)%2===0)){ctx.globalAlpha=P.alpha;{const tgt=(pose==='stand'||pose==='die')?0:1,dtv=Math.min(0.05,Math.max(0,clock-(P.tc==null?clock:P.tc)));P.tc=clock;P.turn=P.turn==null?tgt:P.turn+(tgt-P.turn)*Math.min(1,dtv*12);}drawHero(hero,P.x,P.y,{face:P.face,pose,phase:P.phase,sq:P.sq,strong:P.strong,blink:P.blink,turn:P.turn});ctx.globalAlpha=1;}}
   // water in front of anything that falls into a gap
   ctx.fillStyle='rgba(14,111,143,.55)';for(let c=c0;c<=c1;c++)if(!grid[ROWS-1][c])ctx.fillRect(c*T-0.5,SURF+3,T+1,VH-SURF);
