@@ -195,6 +195,7 @@ const COLS=150,POLE_C=132,BAI_C=136,CHECK_C=66;
 // "Annotated Inventory of a Collection of Palauan Legends in the Belau National Museum",
 // Kagoshima Univ. Research Center for the South Pacific, Occasional Papers No. 30, pp. 113-125.
 // built:false means the level is not made yet.
+const BUILD='UQ2 build 3 · swim';
 const WORLDS=[
  {id:'1-1',name:'Medechiibelau & Itungelbai',src:'A17',built:true,legend:'Two gods were friends: Medechiibelau of Airai and Itungelbai of Aimeliik. Medechiibelau asked to herd the school of meas fish his friend tended, then led every fish away to Airai. Itungelbai threw sea shells and other sea animals after him, but they fell into the sea. Since then meas fish come in great numbers off Airai, and the lagoon of Aimeliik is rich in shells.'},
  {id:'1-2',name:'Caves of Oikull',src:'B22',legend:'Beriber and Chemaredong lived in two caves side by side at Oikull in Airai. One made toddy from coconut, the other made fish extract, and each threw away what was left over, thinking he was alone. When at last they found each other, they cut a channel between the caves so they could share.'},
@@ -836,6 +837,7 @@ function drawTitle(){
     uiRegions.push({x,y:cy,w:cw,h:ch,act:()=>{pickHero(i);}});}
   const py=cy+ch+22*s;text(touchUI?'Tap a hero to start':'← → to choose · Z or Space to start',cx,py,18*s,'#fff','center',600,'rgba(6,32,46,.6)');
   if(best)text('Best '+best,cx,py+26*s,15*s,'#ffe27a','center',600,'rgba(6,32,46,.6)');
+  text(BUILD,cssW-sa.r-10,cssH-sa.b-10,12,'rgba(255,255,255,.75)','right',600,'rgba(6,32,46,.6)');
 }
 function wrap(str,maxW,size,weight){ctx.font=(weight||600)+' '+size+'px '+FONT;const out=[];let line='';
   for(const w of str.split(' ')){const t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){out.push(line);line=w;}else line=t;}if(line)out.push(line);return out;}
