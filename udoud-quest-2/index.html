@@ -176,7 +176,7 @@ cv.addEventListener('pointerdown',e=>{initAudio();const r=cv.getBoundingClientRe
 
 /* ---------------- toolbar ---------------- */
 let paused=false;
-function togglePause(){if(state==='title'||state==='clear'||state==='over')return;paused=!paused;SFX.pause();
+function togglePause(){if(state==='title'||state==='intro'||state==='clear'||state==='over')return;paused=!paused;SFX.pause();
   document.getElementById('bPause').innerHTML=paused?'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg>':'<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg>';
   if(!paused&&ac)mNext=ac.currentTime+0.05;}
 document.getElementById('bPause').addEventListener('click',()=>{initAudio();togglePause();});
@@ -191,13 +191,34 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&(
 /* ---------------- level ---------------- */
 // tiles: 0 air, 1 sand, 2 limestone, 3 plank (one-way), 5 bead block, 6 power block, 7 coral brick, 8 used block
 const COLS=150,POLE_C=132,BAI_C=136,CHECK_C=66;
+// The twelve worlds. Each legend card retells, briefly, the summary in T. Aoyama (1996),
+// "Annotated Inventory of a Collection of Palauan Legends in the Belau National Museum",
+// Kagoshima Univ. Research Center for the South Pacific, Occasional Papers No. 30, pp. 113-125.
+// built:false means the level is not made yet.
+const WORLDS=[
+ {id:'1-1',name:'Medechiibelau & Itungelbai',src:'A17',built:true,legend:'Two gods were friends: Medechiibelau of Airai and Itungelbai of Aimeliik. Medechiibelau asked to herd the school of meas fish his friend tended, then led every fish away to Airai. Itungelbai threw sea shells and other sea animals after him, but they fell into the sea. Since then meas fish come in great numbers off Airai, and the lagoon of Aimeliik is rich in shells.'},
+ {id:'1-2',name:'Caves of Oikull',src:'B22',legend:'Beriber and Chemaredong lived in two caves side by side at Oikull in Airai. One made toddy from coconut, the other made fish extract, and each threw away what was left over, thinking he was alone. When at last they found each other, they cut a channel between the caves so they could share.'},
+ {id:'1-3',name:'The First Bai',src:'A15',legend:'Orachel and his mother, a snake, sailed from Angaur to Babeldaob, and on the way he saw the gods building a bai under the water. His mother died of exhaustion at Ngerbadelmangel. Orachel helped the people of Melekeok build a bai, and the first bai of Aimeliik became the model for the bais of other villages.'},
+ {id:'2-1',name:'Cape of the Gods',src:'B7',legend:'Betbotkulitch lost his father\'s ax while cutting mangrove wood near a cape at Ngardmau. The god Beachedarsai, who owned the trees there, came to them as an old man, gave them dinner, returned the ax, and told them to ask permission before cutting trees. They named the place Bkul a Chelid, the cape of the gods.'},
+ {id:'2-2',name:'The Morning Bird',src:'B13',legend:'Out hunting at Ngerbechedrengul, Remerang saved the life of a morning bird. Later, when Remerang lay sick, the bird came to his house and showed the people how to cure him with the leaves of the ditmechei plant. When he was well again, the bird flew away.'},
+ {id:'2-3',name:'Monster Snake of Chelechui',src:'B2-B4',legend:'A man-eating snake drove the villagers of Chelechui away, and only an old woman stayed behind. She bore a boy, who grew up and killed the snake, then floated its entrails out to sea on a tray. When the villagers saw them, they knew the snake was dead and came home.'},
+ {id:'3-1',name:'Milad and the Flood',src:'A10, A11',legend:'The gods sent a flood upon a lawless people. An old woman who fed the gods\' messengers a taro stuffed with fish was warned to build a raft, yet the tide carried her away. The messengers brought her back to life and named her Milad, and her children became the forebears of the principal villages of Palau.'},
+ {id:'3-2',name:'Current of Peleliu',src:'A19',legend:'Ngirabeliliou, the god of Peleliu, kept a school of mullet as his pet, and Bekereuet of Ngiwal kept a strong sea current. Ngirabeliliou so admired the current that he traded his fish for it. Since then strong currents run off the south of Peleliu, and the lagoon of Ngiwal is rich in mullet.'},
+ {id:'3-3',name:'Following the Sun',src:'B24, B23',legend:'Four men of Ngerekiukl on Peleliu followed the sun as it set into the western sea, and found it hanging from the gable of the house of the spirit Uchelkeklau. When they grew homesick, he sent them home inside a bamboo with four joints, and they became the first four chiefs of Ngerekiukl.'},
+ {id:'4-1',name:'Melech',src:'B5',legend:'A fisherman of Ngeremelech, spending the night on a floating tree, saw a huge god catching and eating sharks. The god came to his house disguised as a traveller, and when the fisherman pressed a burning punk on him, he leapt out through the gable, the melech, of the house. People still see Melech flying across the night sky.'},
+ {id:'4-2',name:'The Coral Trap',src:'B16',legend:'A widow of Ngkeklau gave birth to a sea snake and a cat, who ran away to Ngulu. There the sea snake taught a man named Dedmau to make a coral fish trap, the beng, and asked him to care for her little sister and never feed her bananas. Since then coral traps are common, and cats never eat bananas.'},
+ {id:'4-3',name:'Meluadeangel of Kayangel',src:'B1',legend:'The man-eating god Meluadeangel drove the people from Ngcheangel, and only an old woman, Delumumu, stayed. Her two sons killed the god with burnt rocks and floated his stomach to sea on a turtle shell. The people saw it and came home, and the two boys became the chiefs of Ngcheangel.'}];
+let lvl=0,tolukGot=false,hidden=new Set();
+const nextBuilt=()=>lvl+1<WORLDS.length&&WORLDS[lvl+1].built;
 let grid,blocks,enemies,beads,items,decos,parts,pops;
 const solidT=t=>t===1||t===2||t>=5;
 function tileAt(c,r){if(r<0||r>=ROWS)return 0;if(c<0||c>=COLS)return 2;return grid[r][c];}
 function solidAt(c,r){if(r<0)return false;if(c<0||c>=COLS)return true;if(r>=ROWS)return false;return solidT(grid[r][c]);}
 function buildLevel(){
   grid=[];for(let r=0;r<ROWS;r++)grid.push(new Uint8Array(COLS));
-  blocks=new Map();enemies=[];beads=[];items=[];decos=[];parts=[];pops=[];
+  blocks=new Map();enemies=[];beads=[];items=[];decos=[];parts=[];pops=[];hidden=new Set();
+  // a hidden block: invisible until the hero jumps into it from below; it holds the world's toluk
+  const H=(c,r)=>hidden.add(r*COLS+c);
   const G=(a,b,top=10)=>{for(let c=a;c<=b;c++)for(let r=top;r<ROWS;r++)grid[r][c]=1;};
   const R=(c,top)=>{for(let r=top;r<ROWS;r++)grid[r][c]=2;};
   const L=(a,b,r)=>{for(let c=a;c<=b;c++)grid[r][c]=2;};
@@ -224,7 +245,7 @@ function buildLevel(){
   // 4. the open beach (checkpoint here): an arc of beads and a coconut on the sand
   G(66,90);D('post',CHECK_C+0.5);
   O(70,7);O(71,6);O(72,5);O(73,5);O(74,5);O(75,6);O(76,7);C(78);
-  E('hermit',80);E('crab',84);E('crab',87);D('palm',82,{lean:-0.15});D('bush',89);
+  E('hermit',80);E('crab',84);E('crab',87);if(!tolukGot)H(86,6);D('palm',82,{lean:-0.15});D('bush',89);
   // 5. dunes and the long hop
   G(94,107);G(100,104,9);O(97,6);E('crab',98);E('crab',103);D('palm',95.5,{lean:0.2});
   P(109,111,8);for(let c=109;c<=111;c++)O(c,6);
@@ -260,9 +281,11 @@ const overlap=(a,b)=>Math.abs(a.x-b.x)<(a.w+b.w)/2&&a.y-a.h<b.y&&b.y-b.h<a.y;
 let state='title',hero=store.get('hero',0),best=store.get('best',0);
 let score=0,beadCount=0,lives=3,time=300,checkpoint=false,stateT=0,bannerT=0,camX=0,clock=0,flagY=0,flagPts=0;
 const P={x:0,y:0,vx:0,vy:0,w:26,h:50,face:1,onGround:false,strong:false,inv:0,coyote:0,jbuf:0,phase:0,sq:1,blink:3,skid:false,prevY:0,alpha:1,sink:false};
-function newGame(){score=0;beadCount=0;lives=3;checkpoint=false;startLife();}
-function startLife(){buildLevel();const c=checkpoint?CHECK_C+1.5:3;Object.assign(P,{x:c*T,y:groundTop(Math.floor(c)),vx:0,vy:0,face:1,strong:false,inv:0,sq:1,alpha:1,sink:false,phase:0});
-  time=300;flagY=0;state='play';stateT=0;bannerT=2.6;paused=false;camX=clamp(P.x-viewW*0.35,0,COLS*T-viewW);musicStart();}
+function newGame(){score=0;beadCount=0;lives=3;lvl=0;checkpoint=false;tolukGot=false;startLife(true);}
+function nextWorld(){lvl++;checkpoint=false;tolukGot=false;startLife(true);}
+function startLife(intro){buildLevel();const c=checkpoint?CHECK_C+1.5:3;Object.assign(P,{x:c*T,y:groundTop(Math.floor(c)),vx:0,vy:0,face:1,strong:false,inv:0,sq:1,alpha:1,sink:false,phase:0});
+  time=300;flagY=0;state=intro?'intro':'play';stateT=0;bannerT=intro?0:2.6;paused=false;camX=clamp(P.x-viewW*0.35,0,COLS*T-viewW);if(!intro)musicStart();}
+function beginPlay(){if(state!=='intro')return;state='play';stateT=0;bannerT=2.6;SFX.select();musicStart();}
 function addScore(n,x,y){score+=n;if(x!==undefined)pops.push({x,y,text:String(n),life:0.9});}
 function addBead(x,y){beadCount++;score+=200;SFX.bead();if(beadCount>=100){beadCount-=100;lives++;SFX.oneup();pops.push({x,y:y-20,text:'1UP',life:1.2});}
   for(let i=0;i<6;i++){const a=i/6*Math.PI*2;parts.push({k:'spark',x,y,vx:Math.cos(a)*120,vy:Math.sin(a)*120,life:0.35,max:0.35});}}
@@ -290,6 +313,7 @@ function update(dt){
   if(state==='title'){camX=(clock*45)%(COLS*T-viewW-T*4);
     if(pressed.left||pressed.right){hero=hero?0:1;SFX.select();}
     if(pressed.jump||pressed.start){pickHero(hero);}return;}
+  if(state==='intro'){if(stateT>0.5&&(pressed.jump||pressed.start))beginPlay();return;}
   if(state==='over'){if(stateT>1&&(pressed.jump||pressed.start))state='title',stateT=0;return;}
   if(state==='clear'){updateClear(dt);updateFx(dt);return;}
   if(paused)return;
@@ -322,6 +346,9 @@ function updatePlayer(dt){
   const wasGround=P.onGround,vyBefore=P.vy;P.prevY=P.y;
   const res=moveBody(P,dt);
   if(res.ceil){bumpBlock(res.ceil[0],res.ceil[1]);}
+  else if(P.vy<0&&hidden.size){const rr=Math.floor((P.y-P.h)/T),c0=Math.floor((P.x-P.w/2)/T),c1=Math.floor((P.x+P.w/2-0.01)/T);
+    for(let c=c0;c<=c1;c++){const k=rr*COLS+c;if(hidden.has(k)){hidden.delete(k);grid[rr][c]=8;blocks.set(k,{bump:0.22});P.y=(rr+1)*T+P.h;P.vy=0;SFX.sprout();
+      items.push({type:'toluk',x:c*T+T/2,y:(rr+1)*T,vx:0,vy:0,w:40,h:22,emerge:0,baseY:rr*T,dir:1,onGround:false,still:true});break;}}}
   if(P.onGround&&!wasGround&&vyBefore>350){P.sq=0.78;for(let i=0;i<5;i++)parts.push({k:'dust',x:P.x+(Math.random()-0.5)*26,y:P.y,vx:(Math.random()-0.5)*140,vy:-20-Math.random()*40,life:0.45,max:0.45});}
   if(P.onGround&&Math.abs(P.vx)>300&&Math.random()<dt*14)parts.push({k:'dust',x:P.x-P.face*10,y:P.y,vx:-P.face*40,vy:-30,life:0.35,max:0.35});
   P.phase+=dt*(4+Math.abs(P.vx)*0.045);P.sq+=(1-P.sq)*Math.min(1,dt*14);
@@ -370,6 +397,8 @@ function updateItems(dt){
     if(it.emerge<1){it.emerge=Math.min(1,it.emerge+dt/0.55);it.y=it.baseY+T*(1-it.emerge);if(it.emerge>=1){it.y=it.baseY;it.vx=it.dir*130;}continue;}
     it.vy=Math.min(it.vy+2200*dt,900);const res=moveBody(it,dt);if(res.wall){it.dir=-res.wall;}it.vx=it.still?0:it.dir*130;
     if(it.y-it.h>SURF)it.gone=true;
+    if(state==='play'&&overlap(P,it)&&it.type==='toluk'){it.gone=true;tolukGot=true;SFX.oneup();addScore(5000,it.x,it.y-30);pops.push({x:it.x,y:it.y-60,text:'Toluk!',life:1.4});
+      for(let i=0;i<14;i++){const a=i/14*Math.PI*2;parts.push({k:'spark',x:it.x,y:it.y-12,vx:Math.cos(a)*220,vy:Math.sin(a)*220,life:0.6,max:0.6});}continue;}
     if(state==='play'&&overlap(P,it)){it.gone=true;if(!P.strong){P.strong=true;SFX.power();addScore(1000,it.x,it.y-40);}else{SFX.power();addScore(1000,it.x,it.y-40);}
       for(let i=0;i<10;i++){const a=i/10*Math.PI*2;parts.push({k:'spark',x:P.x,y:P.y-25,vx:Math.cos(a)*180,vy:Math.sin(a)*180,life:0.5,max:0.5});}}
   }
@@ -384,7 +413,7 @@ function updateFx(dt){
 let clearStep=0;
 function updateClear(dt){
   if(clearStep===0){if(time>0){const n=Math.min(time,1);time-=n;score+=Math.round(n*50);if(Math.random()<0.5)SFX.tick();}else{time=0;clearStep=1;best=Math.max(best,score);store.set('best',best);}}
-  else if(stateT>1.5&&(pressed.jump||pressed.start))newGame();
+  else if(stateT>1.5&&(pressed.jump||pressed.start)){if(nextBuilt())nextWorld();else newGame();}
 }
 
 /* ---------------- drawing helpers ---------------- */
@@ -497,6 +526,13 @@ function drawPlank(x,y,lend,rend){
 }
 const BEADPAL=[['#ffb070','#e8742a','#a8480e'],['#ffd870','#e8b02a','#a8760e'],['#ff9a60','#e0582a','#9a3410'],['#f0a050','#d88028','#985010']];
 function beadKind(x,y){const h=(((x*7+y*13)|0)>>4)%23;return h<3?4:h<5?5:h<9?1:h<12?2:h<14?3:0;}
+function drawToluk(it){ctx.save();ctx.translate(it.x,it.y);if(it.emerge<1){ctx.beginPath();ctx.rect(-40,-100,80,100+(it.baseY-it.y));ctx.clip();}ctx.translate(0,-11+Math.sin(clock*3)*2);
+  ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(0,12,18,3,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#5a3214';ctx.beginPath();ctx.ellipse(0,0,21,11,0,0,Math.PI*2);ctx.fill();
+  const g=ctx.createLinearGradient(0,-10,0,10);g.addColorStop(0,'#e0a04a');g.addColorStop(1,'#a8601e');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,-1,18,8.5,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='rgba(70,30,8,.55)';for(const[a,b,w,h]of[[-10,-2,5,3],[-2,1,6,3.5],[7,-3,4.5,3],[11,2,3,2],[-6,3,3,2],[2,-5,3,2]]){ctx.beginPath();ctx.ellipse(a,b,w,h,0.4,0,Math.PI*2);ctx.fill();}
+  ctx.fillStyle='rgba(255,240,200,.55)';ctx.beginPath();ctx.ellipse(-6,-5,7,2,-0.15,0,Math.PI*2);ctx.fill();
+  ctx.restore();}
 function drawBead(x,y,r,v,dim){v=v||0;const w=r*1.25,h=r*1.05;ctx.save();ctx.translate(x,y);
   ctx.beginPath();ctx.moveTo(-w,-h*0.55);ctx.quadraticCurveTo(-w,-h,-w*0.55,-h);ctx.lineTo(w*0.55,-h);ctx.quadraticCurveTo(w,-h,w,-h*0.55);ctx.lineTo(w,h*0.55);ctx.quadraticCurveTo(w,h,w*0.55,h);ctx.lineTo(-w*0.55,h);ctx.quadraticCurveTo(-w,h,-w,h*0.55);ctx.closePath();
   ctx.save();ctx.clip();
@@ -745,7 +781,7 @@ function drawWorld(){
   if(camX+viewW>BAI_C*T-200)drawBai();
   for(const d of decos){if(d.c*T<camX-300||d.c*T>camX+viewW+300)continue;if(d.type==='palm')drawPalm(d.c,d.lean);else if(d.type==='bush')drawBush(d.c);else if(d.type==='post')drawPost(d.c);else if(d.type==='outcrop')drawOutcrop(d);}
   if(camX+viewW>POLE_C*T-100)drawPole();
-  for(const it of items)drawCoconut(it);
+  for(const it of items)it.type==='toluk'?drawToluk(it):drawCoconut(it);
   drawTiles(c0,c1);
   for(const o of beads)if(!o.got&&o.x>camX-30&&o.x<camX+viewW+30){drawBead(o.x,o.y+Math.sin(clock*2+o.ph)*1.5,9,beadKind(o.x,o.y));if((clock*60+o.x)%150<8){ctx.fillStyle='#fff';ctx.fillRect(o.x-3,o.y-6,3,2);}}
   for(const e of enemies)if(e.active)(e.type==='crab'?drawCrab:drawHermit)(e);
@@ -770,8 +806,8 @@ function drawHUD(){
   item(70*s,(a,b)=>{ctx.strokeStyle='#fff';ctx.lineWidth=2*s;ctx.beginPath();ctx.arc(a+16*s,b,7*s,0,Math.PI*2);ctx.moveTo(a+16*s,b);ctx.lineTo(a+16*s,b-4.5*s);ctx.moveTo(a+16*s,b);ctx.lineTo(a+19.5*s,b);ctx.stroke();text(String(Math.ceil(time)),a+28*s,b+1,fs,time<60?'#ff8a7a':'#fff');});
 }
 function banner(){if(bannerT<=0)return;const a=Math.min(1,bannerT/0.5,(2.6-bannerT)/0.3);ctx.globalAlpha=Math.max(0,a);
-  const cx=cssW/2,cy=cssH*0.32,s=clamp(cssH/420,0.8,1.4);pill(cx-150*s,cy-38*s,300*s,76*s);
-  text('World 1-1',cx,cy-12*s,18*s,'#ffe27a','center');text('Rock Islands',cx,cy+14*s,30*s,'#fff','center');ctx.globalAlpha=1;}
+  const cx=cssW/2,cy=cssH*0.32,s=clamp(cssH/420,0.8,1.4);
+  const Wd=WORLDS[lvl];ctx.font='800 '+(30*s)+'px '+FONT;const bw=Math.max(300*s,ctx.measureText(Wd.name).width+40*s);pill(cx-bw/2,cy-38*s,bw,76*s);text('World '+Wd.id,cx,cy-12*s,18*s,'#ffe27a','center');text(Wd.name,cx,cy+14*s,30*s,'#fff','center');ctx.globalAlpha=1;}
 function button(label,x,y,w,h,primary,act){ctx.fillStyle=primary?'#ffd23f':'rgba(255,255,255,.16)';rr(x,y,w,h,h/2);ctx.fill();if(primary){ctx.fillStyle='rgba(0,0,0,.18)';rr(x,y+h-4,w,4,2);ctx.fill();}
   text(label,x+w/2,y+h/2+1,h*0.42,primary?'#3a2600':'#fff','center');uiRegions.push({x,y,w,h,act});}
 function drawTitle(){
@@ -791,6 +827,16 @@ function drawTitle(){
   const py=cy+ch+22*s;text(touchUI?'Tap a hero to start':'← → to choose · Z or Space to start',cx,py,18*s,'#fff','center',600,'rgba(6,32,46,.6)');
   if(best)text('Best '+best,cx,py+26*s,15*s,'#ffe27a','center',600,'rgba(6,32,46,.6)');
 }
+function wrap(str,maxW,size,weight){ctx.font=(weight||600)+' '+size+'px '+FONT;const out=[];let line='';
+  for(const w of str.split(' ')){const t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){out.push(line);line=w;}else line=t;}if(line)out.push(line);return out;}
+function drawIntro(){const Wd=WORLDS[lvl];ctx.fillStyle='rgba(6,32,46,.55)';ctx.fillRect(0,0,cssW,cssH);
+  const s=clamp(Math.min(cssW/720,cssH/440),0.55,1.3),w=Math.min(cssW-24,600*s),fs=17*s,lh=fs*1.38;
+  const lines=wrap(Wd.legend,w-48*s,fs,600),h=(118+30+70)*s+lines.length*lh,x=cssW/2-w/2,y=Math.max(sa.t+6,cssH/2-h/2);
+  ctx.fillStyle='rgba(6,32,46,.94)';rr(x,y,w,h,22*s);ctx.fill();ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.stroke();
+  text('World '+Wd.id,cssW/2,y+28*s,17*s,'#ffe27a','center');text(Wd.name,cssW/2,y+62*s,30*s,'#fff','center');
+  lines.forEach((l,i)=>text(l,x+24*s,y+104*s+i*lh,fs,'#e3f1f6','left',600));
+  const sy=y+104*s+lines.length*lh+8*s;text('Palauan legend, from T. Aoyama (1996), inventory '+Wd.src,cssW/2,sy,12.5*s,'#9fc3d0','center',600);
+  const bw=150*s,bh=44*s;button(touchUI?'Start':'Start (Z)',cssW/2-bw/2,y+h-bh-16*s,bw,bh,true,beginPlay);}
 function drawPaused(){ctx.fillStyle='rgba(6,32,46,.55)';ctx.fillRect(0,0,cssW,cssH);text('Paused',cssW/2,cssH*0.45,44,'#fff','center');text('Tap ▶ or press P to play',cssW/2,cssH*0.45+40,18,'#cfe6ef','center',600);}
 function panel(title,lines,btns){
   ctx.fillStyle='rgba(6,32,46,.5)';ctx.fillRect(0,0,cssW,cssH);
@@ -816,9 +862,10 @@ function render(){
   drawBackground();drawWorld();
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if(state==='title')drawTitle();
+  else if(state==='intro')drawIntro();
   else{drawHUD();banner();
     if(paused)drawPaused();
-    if(state==='clear')panel('Course clear!',[['Hero',HEROES[hero].name],['Udoud beads',String(beadCount)],['Time bonus',String(Math.ceil(time))+' × 50'],['Score',String(score)]],clearStep?[['Play again',newGame],['Home',()=>location.href='../']]:[]);
+    if(state==='clear'){const nb=nextBuilt(),nx=WORLDS[lvl+1];panel('World '+WORLDS[lvl].id+' clear!',[['Udoud beads',String(beadCount)],['Toluk',tolukGot?'Found!':'Still hidden'],['Time bonus',String(Math.ceil(time))+' × 50'],['Score',String(score)],['Next',nx?(nx.id+(nb?'':' (being built)')):'The end']],clearStep?(nb?[['Next world',nextWorld],['Home',()=>location.href='../']]:[['Play again',newGame],['Home',()=>location.href='../']]):[]);}
     if(state==='over')panel('Game over',[['Score',String(score)],['Best',String(best)]],[['Try again',()=>{state='title';stateT=0;}]]);}
 }
 setMute(muted);layout();
