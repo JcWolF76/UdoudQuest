@@ -162,9 +162,18 @@ elPad.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();padId=e.
 elPad.addEventListener('pointermove',e=>{if(e.pointerId===padId)padSet(e);});
 const padEnd=e=>{if(e.pointerId===padId){padId=null;touch.left=touch.right=touch.up=touch.down=false;padLit();}};
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>elPad.addEventListener(n,padEnd));
-for(const [el,k] of [[elA,'a'],[elB,'b']]){
-  el.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();touch[k]=true;if(k==='a')touchTap=true;el.classList.add('on');try{el.setPointerCapture(e.pointerId);}catch(_){}});
-  const up=()=>{touch[k]=false;el.classList.remove('on');};
+// A and B, as in the classic: a thumb that starts on either button presses whichever button it is
+// nearest, and between the two it presses both, so a thumb can slide from B onto A for a running jump.
+const btnPtr=new Map();
+function btnEval(){let a=false,b=false;const ra=elA.getBoundingClientRect(),rb=elB.getBoundingClientRect(),r=ra.width/2;
+  const ax=ra.left+ra.width/2,ay=ra.top+ra.height/2,bx=rb.left+rb.width/2,by=rb.top+rb.height/2;
+  for(const q of btnPtr.values()){const dA=Math.hypot(q.x-ax,q.y-ay),dB=Math.hypot(q.x-bx,q.y-by);
+    if(Math.abs(dA-dB)<r*0.35){a=true;b=true;}else if(dA<dB)a=true;else b=true;}
+  if(a&&!touch.a)touchTap=true;touch.a=a;touch.b=b;elA.classList.toggle('on',a);elB.classList.toggle('on',b);}
+for(const el of [elA,elB]){
+  el.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();btnPtr.set(e.pointerId,{x:e.clientX,y:e.clientY});try{el.setPointerCapture(e.pointerId);}catch(_){}btnEval();});
+  el.addEventListener('pointermove',e=>{if(btnPtr.has(e.pointerId)){btnPtr.set(e.pointerId,{x:e.clientX,y:e.clientY});btnEval();}});
+  const up=e=>{if(btnPtr.delete(e.pointerId))btnEval();};
   ['pointerup','pointercancel','lostpointercapture'].forEach(n=>el.addEventListener(n,up));
 }
 addEventListener('touchstart',()=>{if(!touchUI){touchUI=true;layout();}},{passive:true});
@@ -195,7 +204,7 @@ const COLS=150,POLE_C=132,BAI_C=136,CHECK_C=66;
 // "Annotated Inventory of a Collection of Palauan Legends in the Belau National Museum",
 // Kagoshima Univ. Research Center for the South Pacific, Occasional Papers No. 30, pp. 113-125.
 // built:false means the level is not made yet.
-const BUILD='UQ2 build 3 · swim';
+const BUILD='UQ2 build 4 · B-A slide';
 const WORLDS=[
  {id:'1-1',name:'Medechiibelau & Itungelbai',src:'A17',built:true,legend:'Two gods were friends: Medechiibelau of Airai and Itungelbai of Aimeliik. Medechiibelau asked to herd the school of meas fish his friend tended, then led every fish away to Airai. Itungelbai threw sea shells and other sea animals after him, but they fell into the sea. Since then meas fish come in great numbers off Airai, and the lagoon of Aimeliik is rich in shells.'},
  {id:'1-2',name:'Caves of Oikull',src:'B22',legend:'Beriber and Chemaredong lived in two caves side by side at Oikull in Airai. One made toddy from coconut, the other made fish extract, and each threw away what was left over, thinking he was alone. When at last they found each other, they cut a channel between the caves so they could share.'},
